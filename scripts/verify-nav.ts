@@ -53,6 +53,10 @@ check(
   "Them bai nhac active khi o /admin/music/new",
   isActiveNav(item("/admin/music/new", "ADMIN"), "/admin/music/new"),
 );
+check(
+  "Phòng làm nhạc active khi o /admin/studio",
+  isActiveNav(item("/admin/studio", "ADMIN"), "/admin/studio"),
+);
 
 // ------------------------- Chi mot muc duy nhat duoc to sang tren moi duong dan
 /** Dem so muc menu dang duoc danh dau la dang mo */
@@ -65,6 +69,7 @@ const ADMIN_PATHS = [
   "/admin",
   "/admin/music",
   "/admin/music/new",
+  "/admin/studio",
   "/admin/genres",
   "/admin/playlists",
   "/admin/employees",
@@ -154,7 +159,7 @@ check(
   pageMeta("/music/stats", "EMPLOYEE").title,
 );
 check("Nhan vien co 7 muc menu", navItemsFor("EMPLOYEE").length === 7, String(navItemsFor("EMPLOYEE").length));
-check("Quan tri co 8 muc menu", navItemsFor("ADMIN").length === 8, String(navItemsFor("ADMIN").length));
+check("Quan tri co 9 muc menu", navItemsFor("ADMIN").length === 9, String(navItemsFor("ADMIN").length));
 check("Khach (null) dung menu nhan vien", navItemsFor(null).length === 7);
 check(
   "Tim duoc muc cha dai nhat",

@@ -78,7 +78,7 @@ export function normalizeIp(raw: string | null | undefined): string | null {
   return value.length > 0 && value.length <= 60 ? value : null;
 }
 
-/** Lấy IP của khách từ header (Render/Cloudflare/Vercel đều có `x-forwarded-for`) */
+/** Lấy IP của khách từ header proxy `x-forwarded-for`. */
 export function clientIpFromHeaders(headers: {
   get(name: string): string | null;
 }): string | null {

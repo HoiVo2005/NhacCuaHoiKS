@@ -7,6 +7,7 @@
  * Su kien do bi hieu la "nguoi dung tam dung" -> store dat isPlaying = false
  * -> bai moi khong duoc goi play().
  */
+import { readFileSync } from "node:fs";
 import type { RefObject } from "react";
 
 import { AudioEngine } from "../src/components/player/engines/audio-engine";
@@ -49,10 +50,12 @@ class FakeAudio {
   src = "";
   currentTime = 0;
   duration = 180;
+  readyState = 0;
   volume = 1;
   muted = false;
   error: { code: number } | null = null;
   playing = false;
+  playCalls = 0;
 
   addEventListener(type: string, handler: () => void): void {
     if (!this.listeners.has(type)) this.listeners.set(type, new Set());
@@ -73,6 +76,7 @@ class FakeAudio {
   }
 
   play(): Promise<void> {
+    this.playCalls += 1;
     this.playing = true;
     this.emit("playing");
     return Promise.resolve();
@@ -117,7 +121,15 @@ async function main(): Promise<void> {
 
   // ------------------------------------------------ 1. Phat bai dau tien
   await engine.load(makeSong("bai-1"), 0);
-  await engine.play();
+  const firstPlay = engine.play();
+  await sleep(10);
+  check(
+    "Bam phat: goi play ngay, khong cho su kien metadata",
+    audio.playCalls === 1,
+    `so lan goi play: ${audio.playCalls}`,
+  );
+  audio.emit("canplay");
+  await firstPlay;
   await sleep(10);
 
   check("Bai dau: co su kien play", countOf("play") === 1, events.join(","));
@@ -234,6 +246,16 @@ async function main(): Promise<void> {
   check(
     "Nguoi dung da tam dung truoc do: khong tu phat",
     !userPaused.play && !userPaused.restorePlaying,
+  );
+
+  const playerEngineSource = readFileSync(
+    new URL("../src/components/player/player-engine.tsx", import.meta.url),
+    "utf8",
+  );
+  check(
+    "Khong goi play song song khi engine dang nap bai moi",
+    playerEngineSource.includes("loadingSongRef.current = current.id;") &&
+      playerEngineSource.includes("if (loadingSongRef.current === song.id) return;"),
   );
 
   // ----------------------- 7. Store: next(true) giu trang thai dang phat

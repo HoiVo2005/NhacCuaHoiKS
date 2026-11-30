@@ -121,6 +121,7 @@ export function PlayerEngine() {
 
   const enginesRef = useRef<Record<string, PlayerEngine | null>>({});
   const loadedSongRef = useRef<string | null>(null);
+  const loadingSongRef = useRef<string | null>(null);
   /** Da tai truoc API / tao san player cua nen tang chua (chi mot lan moi phien - xem effect "ham nong") */
   const warmedUpRef = useRef(false);
   const reportedDurationsRef = useRef<Set<string>>(new Set());
@@ -683,6 +684,7 @@ export function PlayerEngine() {
 
     if (loadedSongRef.current === current.id) return;
     loadedSongRef.current = current.id;
+    loadingSongRef.current = current.id;
 
     // Y dinh phat tai thoi diem chuyen bai: bai moi phai tu phat tiep
     const wasPlaying = usePlayerStore.getState().isPlaying;
@@ -728,6 +730,10 @@ export function PlayerEngine() {
     }
 
     void engine.load(current, resumeAt).then(() => {
+      if (loadingSongRef.current === current.id) {
+        loadingSongRef.current = null;
+      }
+
       // Xoá chot SAU khi nạp xong (React StrictMode chạy effect 2 lần -> lần hai vẫn đọc được)
       writePlaybackSnapshot(null);
 
@@ -746,6 +752,21 @@ export function PlayerEngine() {
       if (decision.play) {
         void engine.play();
       }
+    }).catch((error: unknown) => {
+      if (loadingSongRef.current === current.id) {
+        loadingSongRef.current = null;
+      }
+
+      const state = usePlayerStore.getState();
+      if (state.current?.id !== current.id) return;
+
+      loadedSongRef.current = null;
+      console.error("Player song load error:", error);
+      usePlayerStore.setState({
+        isPlaying: false,
+        isBuffering: false,
+        errorMessage: error instanceof Error ? error.message : "Không thể tải bài nhạc.",
+      });
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current?.id]);
@@ -754,6 +775,7 @@ export function PlayerEngine() {
   useEffect(() => {
     const song = usePlayerStore.getState().current;
     if (!song) return;
+    if (loadingSongRef.current === song.id) return;
 
     // Moi luc doi phat/tam dung deu chot vi tri + trang thai (tru truong hop he dieu hanh kill
     // trang ma khong co pagehide/hidden thi lan mo sau van biet dung cho da nghe)

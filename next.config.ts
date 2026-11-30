@@ -51,7 +51,7 @@ export default nextConfig;
 
 /**
  * @opennextjs/cloudflare: cho `next dev` doc duoc cac binding (Hyperdrive...) khi phat trien local.
- * Chi chay o NODE_ENV=development de khong anh huong ban chay Node tren Render/Vercel/Docker.
+ * Chi chay o NODE_ENV=development de khong anh huong ban chay Node tren Vercel/Docker.
  */
 if (process.env.NODE_ENV === "development") {
   void import("@opennextjs/cloudflare").then(({ initOpenNextCloudflareForDev }) => {

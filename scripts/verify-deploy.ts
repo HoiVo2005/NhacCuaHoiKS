@@ -1,16 +1,7 @@
 /**
  * Kiểm chứng cấu hình PHÁT HÀNH (deploy): npx tsx scripts/verify-deploy.ts
  *
- * Lỗi thật đã gặp trên Render:
- *   "Error: P1002 - Timed out trying to acquire a postgres advisory lock" ở bước
- *   `prisma migrate deploy` khi container khởi động. Nguyên nhân: (a) migrate chạy qua chuỗi
- *   pooled của Neon, (b) hai deploy chạy song song nên tranh lock, (c) container bị kill giữa lúc
- *   migrate để lại lock treo trên Neon. Bộ kiểm này canh những điều đó không bị làm hỏng lại.
- *
- *   Kiểm luôn workflow "keep-warm": gói free của Render tắt web service sau ~15 phút không có
- *   request (người dùng phải chờ màn hình "SERVICE WAKING UP" 30–60 giây). File
- *   `.github/workflows/keep-warm.yml` ping `/api/health` mỗi 10 phút để dịch vụ không ngủ - xoá
- *   hoặc sửa hỏng file đó là hiện tượng chờ lại xuất hiện.
+ * Kiểm tra cấu hình deploy Vercel và luồng migrate production để tránh lỗi advisory lock của Neon.
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -27,10 +18,9 @@ const dockerfile = read("Dockerfile");
 const startScript = read("scripts/docker-start.cjs");
 const unlockScript = read("scripts/unlock-migrations.cjs");
 const prismaConfig = read("prisma.config.ts");
-const renderYaml = read("render.yaml");
+const vercelJson = read("vercel.json");
 const writeEnvScript = read("scripts/write-env.cjs");
 const readme = read("README.md");
-const keepWarmWorkflow = read(".github/workflows/keep-warm.yml");
 
 check(
   "Dockerfile khoi dong qua `scripts/docker-start.cjs` (khong nhoi shell dai vao CMD)",
@@ -84,10 +74,9 @@ check(
 );
 
 check(
-  "render.yaml: buoc build cung migrate qua ket noi truc tiep + khai bao bien DIRECT_URL",
-  renderYaml.includes('MIGRATE_URL="${DIRECT_URL:-$DATABASE_URL}"') &&
-    renderYaml.includes("sed 's/-pooler//'") &&
-    renderYaml.includes("key: DIRECT_URL"),
+  "Vercel build chay prisma generate + migrate deploy truoc next build",
+  vercelJson.includes('"framework": "nextjs"') &&
+    vercelJson.includes("prisma generate && prisma migrate deploy && next build"),
 );
 
 check(
@@ -99,27 +88,8 @@ check(
 );
 
 check(
-  "Health bao ban dang chay (RENDER_GIT_COMMIT) de kiem tra duoc deploy nao dang song",
-  read("src/app/api/health/route.ts").includes("RENDER_GIT_COMMIT"),
-);
-
-check(
-  "Workflow keep-warm: ping /api/health moi 10 phut + chay tay duoc (goi Render free khong ngu)",
-  keepWarmWorkflow.includes("*/10 * * * *") &&
-    keepWarmWorkflow.includes("workflow_dispatch") &&
-    keepWarmWorkflow.includes("/api/health") &&
-    /* Sua file nay -> chay ngay mot lan de tu kiem chung (khong phai doi cron) */
-    keepWarmWorkflow.includes('".github/workflows/keep-warm.yml"') &&
-    /* Ping truot chi canh bao, khong danh dau that bai -> tranh email loi moi 10 phut */
-    keepWarmWorkflow.includes("::warning::") &&
-    /* Tai lieu phai noi ro file nay de xoa/doi khi nang goi */
-    readme.includes(".github/workflows/keep-warm.yml"),
-);
-
-check(
-  "Khong con cho nao migrate qua pooler theo kieu cu",
-  !dockerfile.includes("prisma migrate deploy && next start") &&
-    !renderYaml.includes("&& npx prisma migrate deploy &&"),
+  "Health endpoint hien commit deploy tu bien he thong Vercel",
+  read("src/app/api/health/route.ts").includes("VERCEL_GIT_COMMIT_SHA"),
 );
 
 const failed = results.filter((line) => line.startsWith("FAIL"));

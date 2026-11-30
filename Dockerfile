@@ -25,7 +25,7 @@ RUN npm run build
 FROM base AS runner
 ENV NODE_ENV=production
 ENV HOSTNAME=0.0.0.0
-# KHONG dat cung cong o day: cac nen tang (Render, Fly, Railway...) tu cap bien PORT va yeu cau
+# KHONG dat cung cong o day: moi truong chay production tu cap bien PORT va yeu cau
 # ung dung bind dung cong do. Cong 3000 chi la gia tri MAC DINH khi chay local (xem CMD).
 
 RUN apk add --no-cache libc6-compat curl

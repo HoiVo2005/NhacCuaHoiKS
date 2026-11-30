@@ -2,7 +2,7 @@
 /**
  * Gỡ "advisory lock" còn treo của Prisma migrate (`pg_advisory_lock(72707369)`).
  *
- * Vì sao cần: nếu một lần deploy bị Render kill giữa lúc `prisma migrate deploy`, session đó
+ * Vì sao cần: nếu một lần deploy bị dừng giữa lúc `prisma migrate deploy`, session đó
  * có thể còn giữ lock trên Neon một lúc -> mọi lần migrate sau đều chờ 10 giây rồi báo
  * "Error: P1002 - Timed out trying to acquire a postgres advisory lock" (deploy thất bại).
  *
@@ -12,7 +12,7 @@
 const path = require("node:path");
 
 try {
-  /* .env chỉ có ở máy dev; trong container biến môi trường do Render cấp */
+  /* .env chỉ có ở máy dev; trong container biến môi trường được nền tảng cấp */
   require("dotenv").config({ path: path.join(__dirname, "..", ".env") });
 } catch {
   /* dotenv không bắt buộc */

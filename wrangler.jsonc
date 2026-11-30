@@ -2,7 +2,7 @@
 // Cloudflare Workers - cau hinh cho @opennextjs/cloudflare (OpenNext)
 // -----------------------------------------------------------------------------
 // File nay dung khi deploy NhacCuaHoiKS len Cloudflare Workers.
-// KHONG anh huong tới Render/Vercel (chi wrangler/opennext doc file nay).
+// Khong anh huong toi cau hinh Vercel (chi wrangler/opennext doc file nay).
 //
 // `id` cua Hyperdrive: chay `npx wrangler hyperdrive create nhaccuahoiks-db --connection-string="<CHUOI_NEON_POOLED>"` roi dan id tra ve vao duoi day.
 // =============================================================================

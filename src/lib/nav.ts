@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import {
   Activity,
+  AudioLines,
   BarChart3,
   Clock,
   Compass,
@@ -104,6 +105,13 @@ export const ADMIN_NAV: NavItem[] = [
     label: "Thêm bài nhạc",
     hint: "Dán liên kết hoặc tải file",
     icon: PlusCircle,
+    group: "Quản trị",
+  },
+  {
+    href: "/admin/studio",
+    label: "Phòng làm nhạc",
+    hint: "Remix, cắt và chỉnh âm thanh",
+    icon: AudioLines,
     group: "Quản trị",
   },
   {

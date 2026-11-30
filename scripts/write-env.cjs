@@ -46,7 +46,7 @@ const databaseUrl =
 /*
  * Chuoi TRUC TIEP (bo "-pooler" khoi host) cho moi lenh `prisma migrate`/`prisma studio`.
  * Bat buoc co khi dung Neon/PgBouncer: migrate qua chuoi pooled se treo `pg_advisory_lock` -> loi P1002.
- * De trong thi Dockerfile + render.yaml tu bo "-pooler" khoi DATABASE_URL (van chay, chi kem tuong minh).
+ * De trong thi Dockerfile tu bo "-pooler" khoi DATABASE_URL (van chay, chi kem tuong minh).
  */
 const directUrl = process.env.NEW_DIRECT_URL || existingValue(target, "DIRECT_URL") || "";
 
@@ -59,7 +59,7 @@ const lines = [
   "# Sinh tu dong bang: node scripts/write-env.cjs",
   "# =============================================================================",
   "",
-  "# --- Database: PostgreSQL (Neon / Render Postgres) ---",
+  "# --- Database: PostgreSQL (Neon) ---",
   `DATABASE_URL="${databaseUrl}"`,
   "",
   "# Chuoi TRUC TIEP (bo '-pooler' khoi host) cho `prisma migrate` - tranh loi P1002 (advisory lock).",

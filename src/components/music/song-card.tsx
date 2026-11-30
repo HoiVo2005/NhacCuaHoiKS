@@ -75,7 +75,7 @@ export function SongCard({
         {/* Nut phat: tren dien thoai (khong co hover) luon hien; tren desktop truot len khi hover */}
         <span
           className={cn(
-            "bg-gradient-brand absolute bottom-2 right-2 flex size-10 translate-y-0 items-center justify-center rounded-full text-white opacity-100 shadow-float transition-all duration-300 sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100",
+            "bg-gradient-brand absolute bottom-2 right-2 flex size-10 items-center justify-center rounded-full text-white opacity-100 shadow-float duration-300 sm:translate-y-0 sm:opacity-100",
             isCurrentPlaying && "sm:translate-y-0 sm:opacity-100",
           )}
         >

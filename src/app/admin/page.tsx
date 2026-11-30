@@ -3,6 +3,7 @@ import {
   BarChart3,
   Clock,
   Compass,
+  AudioLines,
   FolderCog,
   History,
   ListMusic,
@@ -168,6 +169,13 @@ export default async function AdminDashboardPage() {
       </section>
 
       <section className="grid gap-2.5 sm:grid-cols-3 sm:gap-3" aria-label="Lối tắt quản trị">
+        <QuickLink
+          href="/admin/studio"
+          icon={AudioLines}
+          title="Phòng làm nhạc"
+          description="Remix, chỉnh EQ và xuất bản phối WAV"
+          tone="text-primary"
+        />
         <QuickLink
           href="/admin/music"
           icon={ListMusic}

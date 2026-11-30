@@ -8,7 +8,7 @@ import { PrismaClient } from "@prisma/client";
  * Lay chuoi ket noi CSDL:
  *  - Tren Cloudflare Workers: uu tien binding Hyperdrive (env.HYPERDRIVE.connectionString).
  *    Hyperdrive lam TCP + connection pooling ho Worker (xem HUONG-DAN-DEPLOY-CLOUDFLARE.md).
- *  - O moi noi khac (Node: Render/Vercel/Docker/script tsx): dung bien moi truong DATABASE_URL.
+ *  - O moi noi khac (Node: Vercel/Docker/script tsx): dung bien moi truong DATABASE_URL.
  *
  * `getCloudflareContext()` se nem loi khi KHONG chay tren Cloudflare -> bat loi roi roi xuong
  * DATABASE_URL, nho vay cung mot file chay duoc ca hai moi truong.

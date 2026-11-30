@@ -44,8 +44,6 @@ export function AdminSongsTable({ initialSongs, genres, total }: AdminSongsTable
   const [source, setSource] = useState("");
   const [editing, setEditing] = useState<SongDTO | null>(null);
   const [pending, setPending] = useState(false);
-
-  // Server tra ve du lieu moi (router.refresh) => dong bo lai trong luc render
   if (syncedSongs !== initialSongs) {
     setSyncedSongs(initialSongs);
     setSongs(initialSongs);

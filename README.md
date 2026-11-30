@@ -4,7 +4,7 @@ Website nghe nhạc nội bộ dành cho doanh nghiệp: quản trị viên qu�
 nghe nhạc, tạo playlist, lưu yêu thích và theo dõi lịch sử nghe của mình.
 
 **Stack:** Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · shadcn/ui style · Prisma ORM 7 ·
-**PostgreSQL (Neon / Render Postgres)** · Auth.js (NextAuth v5) · Zustand · Zod · Sonner.
+**PostgreSQL (Neon)** · Auth.js (NextAuth v5) · Zustand · Zod · Sonner.
 
 ### Thương hiệu & logo
 
@@ -638,7 +638,7 @@ không lấy được nhạc). Bạn có thể kiểm tra nhanh một link cụ 
 | ------------ | --------------------------------------------------------------------------------- |
 | Node.js      | ≥ 20.9 (khuyến nghị 22 hoặc 24)                                                   |
 | npm          | ≥ 10                                                                              |
-| PostgreSQL   | 15+ (khuyến nghị **Neon** hoặc Render Postgres; hoặc Docker `postgres:16-alpine`) |
+| PostgreSQL   | 15+ (khuyến nghị **Neon**; hoặc Docker `postgres:16-alpine`) |
 | Hệ điều hành | Windows / Linux / macOS                                                           |
 
 ---
@@ -666,7 +666,7 @@ npm run dev                 # http://localhost:3000
 ## 4. Cấu hình `.env`
 
 ```ini
-# --- Database: PostgreSQL (Neon / Render Postgres) ---
+# --- Database: PostgreSQL (Neon) ---
 # Lay chuoi ket noi o Neon: Project -> Connection string -> chon "Pooled connection" (co "-pooler").
 # KHONG dat mat khau that vao README / scripts/write-env.cjs vi day la file trong repo cong khai.
 DATABASE_URL="postgresql://USER:PASSWORD@ep-xxx-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require"
@@ -727,13 +727,13 @@ npm run db:check     # kiem tra ket noi + liet ke bang + dem user
   mỗi truy vấn ~250–280ms; đổi sang Singapore sẽ nhanh hơn nhiều lần.
 - **Chuỗi pooled vs direct**: chuỗi **pooled** (`-pooler`, PgBouncer) dùng cho **ứng dụng lúc chạy**
   (nhiều request dùng chung kết nối). Còn **mọi lệnh migrate** (`prisma migrate deploy` trong Dockerfile /
-  Render, `npm run db:deploy`) phải đi qua chuỗi **direct** (bỏ `-pooler` khỏi host):
+  Vercel, `npm run db:deploy`) phải đi qua chuỗi **direct** (bỏ `-pooler` khỏi host):
   PgBouncer làm `pg_advisory_lock` của Prisma bị treo →
   `Error: P1002 - Timed out trying to acquire a postgres advisory lock`, và lock còn có thể bị giữ lại
   trên một backend trong pool làm **deploy sau cũng chết**. Vì vậy:
-  - Đặt `DIRECT_URL` trong `.env` (và trong Render → _Environment_) là chuỗi **không** có `-pooler`;
-  - `prisma.config.ts` ưu tiên `DIRECT_URL`; `Dockerfile`/`render.yaml` cũng tự bỏ `-pooler` khỏi
-    `DATABASE_URL` nếu thiếu `DIRECT_URL` — nên không đặt vẫn chạy, chỉ là kém tường minh.
+  - Đặt `DIRECT_URL` trong `.env` và Vercel → _Environment Variables_ là chuỗi **không** có `-pooler`;
+  - `prisma.config.ts` ưu tiên `DIRECT_URL`; `Dockerfile` cũng tự bỏ `-pooler` khỏi `DATABASE_URL`
+    nếu thiếu `DIRECT_URL` — nên không đặt vẫn chạy, chỉ là kém tường minh.
   - `prisma migrate dev` khi phát triển schema cũng nên dùng chuỗi direct (PgBouncer không hỗ trợ đầy
     đủ các thao tác shadow database).
 
@@ -883,96 +883,25 @@ src/
 
 ## 9. Triển khai
 
-### 9.1. Render + Neon (khuyến nghị)
+### 9.1. Deploy lên Vercel
 
-Repo đã có sẵn **`render.yaml`** (Render Blueprint) nên các bước chỉ còn là tạo CSDL và bấm deploy:
+Hướng dẫn chi tiết: [HUONG-DAN-DEPLOY-VERCEL.md](./HUONG-DAN-DEPLOY-VERCEL.md).
 
-1. **Tạo database trên Neon**: đăng nhập [neon.tech](https://neon.tech) → _New Project_ (chọn region gần
-   Việt Nam, ví dụ _Singapore_) → mở **Connection string**, chọn **Pooled connection** → sao chép chuỗi
-   `postgresql://...@ep-xxx-pooler....neon.tech/neondb?sslmode=require`.
-2. **Tạo web service trên Render**: _New +_ → **Blueprint** → chọn repo này → Render đọc `render.yaml` và
-   hỏi 2 biến (2 biến còn lại tự sinh/nội bộ):
-   - `DATABASE_URL` = chuỗi Neon vừa sao chép
-   - `AUTH_URL` = `https://<tên-dịch-vụ>.onrender.com` (đổi lại sau khi gắn tên miền riêng)
-3. Bấm **Apply**. Build tự chạy: `npm ci` → `prisma generate` → **`prisma migrate deploy`** (tạo bảng trên
-   Neon) → `next build`; sau đó `next start`. Health check dùng `/api/health`.
+1. Tạo PostgreSQL trên Neon, sau đó cấu hình `DATABASE_URL` và `DIRECT_URL` trong Vercel.
+2. Import repository GitHub vào Vercel và thêm các biến môi trường theo hướng dẫn.
+3. Mỗi lần push lên nhánh production, Vercel tự build và deploy bằng cấu hình trong `vercel.json`.
+4. Tạo tài khoản quản trị bằng `npm run admin:create` nếu chưa nạp dữ liệu mẫu.
+5. Kiểm tra `/api/health` sau khi deploy.
 
-   > **Migration lúc khởi động container**: `Dockerfile` **không** chạy `prisma migrate deploy` trực tiếp mà
-   > gọi `scripts/docker-start.cjs`, script này: (1) **gỡ “advisory lock” còn treo** trên Neon, (2) migrate qua
-   > kết nối **trực tiếp** (bỏ `-pooler`) và **thử lại 4 lần**. Lý do: `pg_advisory_lock` của Prisma
-   > (a) treo khi đi qua pooler và (b) hai deploy chạy **song song** rất dễ tranh nhau đúng cái lock đó →
-   > `Error: P1002`. Nếu vẫn không migrate được, ứng dụng **vẫn khởi động** (migration đã được áp dụng trước
-   > khi phát hành) và ghi cảnh báo vào log — web không sập vì lỗi tạm thời của lock.
-   > **Đừng bấm _Manual Deploy_ liên tục khi đang có deploy chạy** — mỗi lần bấm là thêm một container cùng
-   > tranh lock. Cấu hình này được canh tự động bằng `npm run check:deploy`.
-4. **Tạo tài khoản đăng nhập** — chọn một trong hai (chạy ở Render → service → tab _Shell_):
-   - **Có dữ liệu mẫu**: `npm run db:seed` → tạo admin `admin@mymusic.local / Admin@123456` + ~24 bài.
-   - **Thư viện trắng, tự thêm bài sau**: `npm run admin:create -- --email ban@congty.vn --password "MatKhauManh@2026" --name "Tên bạn"`
-     — **bắt buộc** làm bước này nếu không seed, vì CSDL trắng thì không có tài khoản nào để đăng nhập.
-5. **Gắn tên miền riêng**: Render → service → _Settings → Custom Domains_ → nhập `nhac.congty.vn`, rồi tạo
-   bản ghi DNS **CNAME** `nhac` → `<tên-dịch-vụ>.onrender.com` (dùng domain gốc thì thêm bản ghi `A`).
-   Render tự cấp HTTPS. **Sau khi đổi tên miền phải cập nhật `AUTH_URL=https://nhac.congty.vn`** rồi
-   deploy lại — sai `AUTH_URL` là cookie đăng nhập gắn nhầm tên miền và người dùng bị đá ra liên tục.
+Vercel triển khai serverless: đặt `STORAGE_DRIVER=s3` để lưu file upload bền vững.
+`STORAGE_DRIVER=local` không phù hợp vì filesystem serverless không lưu file qua các lần deploy.
+`npm run check:deploy` kiểm tra cấu hình migration và khởi động production.
+Neon free có thể tạm ngưng khi không dùng; request đầu tiên sau đó có thể chậm hơn.
 
-Lưu ý của gói miễn phí (đã tính sẵn trong thiết kế):
-
-- Render free **ngủ sau ~15 phút** không có truy cập → lần mở đầu chậm 30–60 giây; `/api/health` là điểm
-  để dịch vụ ping giữ ấm nếu bạn cần.
-  - Lúc đó trình duyệt hiện **trang “SERVICE WAKING UP” của Render** (kèm chữ `Render` + logo): đây là
-    _edge proxy_ của Render chờ container khởi động lại, **không** phải giao diện của ứng dụng — mã nguồn
-    chưa chạy nên không thể “vẽ nhanh hơn” từ phía Next.js. Muốn hết chờ phải làm dịch vụ không ngủ.
-  - **Cách miễn phí (đã có sẵn trong repo):** workflow `.github/workflows/keep-warm.yml` ping
-    `/api/health` mỗi 10 phút bằng GitHub Actions → dịch vụ không bao giờ ngủ (`npm run check:deploy`
-    canh file này không bị xoá/sửa hỏng). Workflow **tự chạy ngay khi chính file đó được sửa** (kể cả
-    lần đầu) nên không phải đợi cron — xem kết quả ở tab _Actions_. Cần bật Actions cho repo và
-    (tuỳ chọn) đặt biến `APP_URL` trong _Settings → Secrets and variables → Actions → Variables_ nếu dùng
-    tên miền riêng; nếu không thì mặc định là `https://nhaccuahoiks.onrender.com`.
-    Xem trước khi dùng: gói free chỉ có **750 giờ instance/tháng** (giữ 1 dịch vụ 24/7 tốn ~730 giờ) nên
-    **đừng keep-warm từ 2 dịch vụ trở lên**, và GitHub tự tắt workflow theo lịch nếu repo không hoạt động
-    60 ngày. Không cần nữa thì xoá file đó.
-  - **Cách khác thay cho ping**: dịch vụ cron ngoài (`cron-job.org`, UptimeRobot — bắn vào
-    `https://<tên-dịch-vụ>.onrender.com/api/health`), nâng lên gói trả phí (Render _Starter_ — không
-    spin-down), hoặc self-host bằng `Dockerfile`/`docker-compose.yml` sẵn có trên một VPS/máy chủ nội bộ
-    (mục 9.2) — máy tự quản thì không có chuyện “ngủ”, chỉ cần dịch vụ hệ thống tự khởi động lại.
-- **Ổ đĩa là tạm thời**: bật `STORAGE_DRIVER=local` thì bài tải lên sẽ **mất mỗi lần deploy**. Muốn giữ
-  file: đặt `STORAGE_DRIVER=s3` + các biến `S3_*` (Cloudflare R2 / MinIO / AWS S3 — driver đã có sẵn trong
-  `src/lib/storage/s3.ts`), hoặc gắn **Render Disk** (chỉ có ở gói trả phí).
-- Neon free tự "ngủ" khi không dùng → request đầu tiên có thể chậm thêm ~1 giây. Nên tạo **một branch**
-  riêng cho dev trên cùng project Neon để dev/prod tách dữ liệu mà vẫn một chỗ quản lý.
-
-### 9.2. Docker (self-host)
-
-```bash
-# Chay ung dung (CSDL la Neon: dien DATABASE_URL trong .env)
-docker compose up -d --build
-
-# Xem log
-docker compose logs -f app
-
-# Nap du lieu mau trong container
-docker compose exec app npx prisma db seed
-```
-
-Biến `DATABASE_URL` và `AUTH_SECRET` **bắt buộc** đặt qua file `.env` (hoặc biến môi trường khi deploy);
-`docker-compose.yml` cố ý **không dùng giá trị mặc định** — thiếu biến là compose báo lỗi và dừng ngay.
-Muốn chạy PostgreSQL ngay trên máy thay vì Neon thì bỏ comment service `postgres` trong
-`docker-compose.yml` và khai báo `POSTGRES_USER` / `POSTGRES_PASSWORD` trong `.env`.
-
-Build production không dùng Docker (self-host):
-
-```bash
-npm ci
-npm run db:generate
-npm run build
-NODE_ENV=production npm start
-```
-
----
-
-### 9.3. Cài đặt trên điện thoại Android (file APK)
+### 9.2. Cài đặt trên điện thoại Android (file APK)
 
 App là web app có máy chủ nên APK là **Trusted Web Activity (TWA)** bọc URL đã deploy
-(mặc định `https://nhaccuahoiks.onrender.com`): hiện icon trên launcher, chạy fullscreen như app
+(mặc định `https://nhaccuahoiks.vercel.app`): hiện icon trên launcher, chạy fullscreen như app
 thật, và **phát nhạc nền / khóa màn hình hoạt động giống Chrome** (TWA dùng Chrome làm engine).
 
 - APK build sẵn: copy `NhacCuaHoiKS.apk` (thư mục gốc repo) vào điện thoại → mở tệp →
@@ -995,8 +924,7 @@ Lưu ý:
 - Keystore `%LOCALAPPDATA%\NhacCuaHoiKS\twa\android.keystore` (mật khẩu `nhaccuahoiks2026`) là
   **chìa khóa upgrade app** — mất là không update được bản đã cài trên máy; hãy backup.
 - Project bắt buộc build trong thư mục **ASCII-only** (Java `keytool` hỏng với path tiếng Việt).
-- Lần đầu mở app có thể chờ Render "wake" ~1 phút (free tier); apk kí bằng keystore local nên
-  Android sẽ hỏi "không rõ nguồn gốc" — đó là bình thường.
+- APK kí bằng keystore local nên Android sẽ hỏi "không rõ nguồn gốc" — đó là bình thường.
 
 ---
 
@@ -1048,7 +976,7 @@ npm run check:resume  # Test phat tiep dung cho da nghe khi trang/iframe bi tai 
 npm run check:search  # Test tim kiem khong phan biet hoa/thuong (PostgreSQL) + email dang nhap
 npm run check:mobile  # Test quy tac giao dien dien thoai (chong zoom khi focus o nhap, khong chan pinch-zoom)
 npm run check:youtube # Test dong co YouTube (khong can server, khong can trinh duyet)
-npm run check:deploy  # Canh cau hinh phat hanh (migrate qua ket noi truc tiep + workflow keep-warm giu Render free khong ngu)
+npm run check:deploy  # Kiem tra cau hinh migration va phat hanh
 ```
 
 Kết quả `npm run verify` mong đợi:
@@ -1096,9 +1024,9 @@ Kiểm tra nhanh bằng tay sau khi chạy dev (`npm run dev`):
 | `ECONNREFUSED` / timeout khi kết nối CSDL                            | Sai host/port, mạng chặn 5432, hoặc Neon đang "ngủ"                                     | Kiểm tra chuỗi kết nối (phải có `-pooler` và `sslmode=require`), rồi chạy `npm run db:check`                                                            |
 | `password authentication failed`                                     | Sai mật khẩu trong `DATABASE_URL`                                                       | Neon → _Reset password_ → dán lại chuỗi mới vào `.env` (lưu ý `npm run env:write` giữ nguyên `DATABASE_URL` cũ)                                         |
 | `SSL required` / `no pg_hba.conf entry`                              | Thiếu `?sslmode=require`                                                                | Thêm `?sslmode=require` vào cuối `DATABASE_URL`                                                                                                         |
-| `Error: P1002 ... postgres advisory lock` khi deploy                 | `prisma migrate deploy` chạy qua chuỗi **pooled** (`-pooler`) của Neon                   | Đặt `DIRECT_URL` = chuỗi **không** có `-pooler` (Render → _Environment_); `Dockerfile`/`render.yaml` đã tự bỏ `-pooler` để dự phòng. Nếu lock đang bị giữ: `select pg_terminate_backend(pid) from pg_locks where locktype='advisory' and granted;` |
+| `Error: P1002 ... postgres advisory lock` khi deploy                 | `prisma migrate deploy` chạy qua chuỗi **pooled** (`-pooler`) của Neon                   | Đặt `DIRECT_URL` = chuỗi **không** có `-pooler`; `prisma.config.ts` ưu tiên biến này. Nếu lock đang bị giữ: `select pg_terminate_backend(pid) from pg_locks where locktype='advisory' and granted;` |
 | Tìm kiếm gõ đúng mà không ra bài                                     | Thiếu `mode: "insensitive"` — PostgreSQL phân biệt hoa/thường                           | Giữ `mode: "insensitive"` ở `song.service.ts` / `song-discovery.service.ts` (xem mục 12)                                                                |
-| Bài tải lên biến mất sau khi deploy Render                           | Ổ đĩa của gói free là tạm thời                                                          | Chuyển `STORAGE_DRIVER=s3` (+ các biến `S3_*`) hoặc gắn Render Disk                                                                                     |
+| Bài tải lên biến mất sau khi deploy                                  | Dùng `STORAGE_DRIVER=local` trên môi trường serverless                                   | Chuyển `STORAGE_DRIVER=s3` và cấu hình các biến `S3_*`                                      |
 | Đăng nhập chạy ở localhost nhưng lỗi trên tên miền                   | `AUTH_URL` chưa khớp tên miền thật                                                      | Đặt `AUTH_URL=https://<tên miền>`, `AUTH_USE_SECURE_COOKIES=true` rồi deploy lại                                                                        |
 | Không lấy được metadata YouTube                                      | Video bị giới hạn/không tồn tại                                                         | Nhập tay thông tin bài nhạc; kiểm tra mạng và host allowlist                                                                                            |
 | SoundCloud báo _“Không tìm thấy bài nhạc này”_                       | Link đã bị xoá / đổi đường dẫn / đặt riêng tư                                           | Dán lại link từ trang SoundCloud đang mở được; kiểm tra bằng `npm run metadata:check <url>`                                                             |

@@ -9,8 +9,7 @@ export const dynamic = "force-dynamic";
  *
  * Ly do: Neon tu ngu sau ~5 phut khong dung. Lan request dau tien sau do co the gap loi
  * "Connection terminated unexpectedly" (ket noi cu trong pool da bi cat) trong khi ban than
- * CSDL van khoe. Neu de nguyen, health check cua Render thay 503 lien tuc se khoi dong lai
- * dich vu va nguoi dung thay trang loi. Loi that (sai cau hinh, CSDL chet) van tra 503 binh thuong.
+ * CSDL van khoe. Loi that (sai cau hinh, CSDL chet) van tra 503 binh thuong.
  */
 const RETRY_DELAY_MS = 300;
 
@@ -33,7 +32,7 @@ async function queryHealth() {
     `;
 }
 
-/** GET /api/health - kiem tra ket noi he thong (dung cho Docker/Render healthcheck) */
+/** GET /api/health - kiem tra ket noi he thong */
 export async function GET() {
   const startedAt = Date.now();
 
@@ -54,11 +53,7 @@ export async function GET() {
       database: "connected",
       databaseName: rows[0]?.db ?? null,
       databaseLogin: rows[0]?.login_name ?? null,
-      /*
-       * Bản đang chạy: Render cấp biến RENDER_GIT_COMMIT -> nhìn health là biết deploy nào đang sống
-       * (kể cả khi deploy mới lỗi và Render vẫn giữ bản cũ).
-       */
-      commit: process.env.RENDER_GIT_COMMIT?.slice(0, 7) ?? "local",
+      commit: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? "local",
       latencyMs: Date.now() - startedAt,
       timestamp: new Date().toISOString(),
     });
@@ -69,7 +64,7 @@ export async function GET() {
       {
         status: "error",
         database: "disconnected",
-        commit: process.env.RENDER_GIT_COMMIT?.slice(0, 7) ?? "local",
+        commit: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? "local",
         message: error instanceof Error ? error.message : "Unknown error",
         timestamp: new Date().toISOString(),
       },

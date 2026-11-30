@@ -36,7 +36,7 @@ export function PlaylistCard({ playlist, href }: { playlist: PlaylistDTO; href?:
         </span>
 
         {/* Nut phat: dien thoai luon hien, desktop hien khi hover */}
-        <span className="bg-gradient-brand absolute bottom-2 right-2 flex size-10 translate-y-0 items-center justify-center rounded-full text-white opacity-100 shadow-float transition-all duration-300 sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100">
+        <span className="bg-gradient-brand absolute bottom-2 right-2 flex size-10 items-center justify-center rounded-full text-white opacity-100 shadow-float duration-300 sm:translate-y-0 sm:opacity-100 group-hover:translate-y-0 group-hover:opacity-100">
           <Play className="size-4" />
         </span>
       </div>

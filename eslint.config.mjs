@@ -10,6 +10,9 @@ const eslintConfig = [
   {
     ignores: [
       ".next/**",
+      ".open-next/**",
+      ".wrangler/**",
+      ".data/**",
       "node_modules/**",
       "src/generated/**",
       "next-env.d.ts",

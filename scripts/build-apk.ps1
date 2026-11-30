@@ -15,7 +15,7 @@
 param(
     [Parameter(Mandatory = $true)][ValidateSet('init', 'build')][string]$Command,
     [string]$WorkDir = (Join-Path $env:LOCALAPPDATA 'NhacCuaHoiKS\twa'),
-    [string]$Manifest = 'https://nhaccuahoiks.onrender.com/manifest.webmanifest',
+    [string]$Manifest = 'https://nhaccuahoiks.vercel.app/manifest.webmanifest',
     [string]$StorePass = 'nhaccuahoiks2026',
     [int]$TimeoutMinutes = 30
 )
@@ -36,7 +36,7 @@ $rules = @(
     @{ re = '\?\s*Orientation:'; ans = '' }
     @{ re = '\?\s*Status bar color:'; ans = '' }
     @{ re = '\?\s*Splash screen color:'; ans = '' }
-    @{ re = '\?\s*Icon URL:'; ans = 'https://nhaccuahoiks.onrender.com/icon-192.png' }
+    @{ re = '\?\s*Icon URL:'; ans = 'https://nhaccuahoiks.vercel.app/icon-192.png' }
     @{ re = '\?\s*Maskable icon URL:'; ans = '' }
     @{ re = '\?\s*Monochrome icon URL:'; ans = '' }
     @{ re = '\?\s*Include support for Play Billing\?'; ans = '' }
