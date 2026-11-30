@@ -4,6 +4,9 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AudioLines,
+  ArrowDown,
+  ArrowUp,
+  Copy,
   Download,
   GripVertical,
   Library,
@@ -698,6 +701,29 @@ export function RemixStudio() {
     setOutputBlob(null);
   }
 
+  function duplicateTrack(track: StudioTrack) {
+    if (tracks.length >= MAX_TRACKS) return;
+
+    const duplicate = { ...track, id: crypto.randomUUID() };
+    setTracks((current) => appendTracks(current, [duplicate], tempo));
+    clearRenderedMix();
+    toast.success("Đã thêm lại bài này thành một đoạn mới. Hãy chỉnh điểm cắt cho đoạn.");
+  }
+
+  function moveTrackInOrder(index: number, offset: -1 | 1) {
+    setTracks((current) => {
+      const target = index + offset;
+      if (target < 0 || target >= current.length) return current;
+
+      const ordered = [...current];
+      const [track] = ordered.splice(index, 1);
+      if (!track) return current;
+      ordered.splice(target, 0, track);
+      return joinTracks(ordered, tempo);
+    });
+    clearRenderedMix();
+  }
+
   function clearRenderedMix() {
     setOutputUrl(null);
     setOutputBlob(null);
@@ -1233,7 +1259,7 @@ export function RemixStudio() {
               <div>
                 <p className="text-sm font-medium">Timeline ghép nhạc</p>
                 <p className="text-[11px] text-muted-foreground">
-                  Kéo tay cầm để di chuyển clip; chỉnh điểm cắt trong track hoặc chọn “Nối sát”.
+                  Thêm lại một bài để chọn đoạn khác; dùng mũi tên sắp xếp thứ tự, chỉnh điểm cắt rồi bấm “Nối sát”.
                 </p>
               </div>
               <Button
@@ -1345,18 +1371,53 @@ export function RemixStudio() {
                       {formatTime(track.buffer.duration)} · {track.buffer.numberOfChannels} kênh
                     </p>
                   </div>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={`Xóa ${track.file.name}`}
-                    onClick={() => {
-                      setTracks((current) => current.filter((item) => item.id !== track.id));
-                      clearRenderedMix();
-                    }}
-                  >
-                    <Trash2 className="text-muted-foreground" />
-                  </Button>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Thêm lại đoạn ${index + 1}`}
+                      title="Thêm lại bài này để chọn một đoạn khác"
+                      disabled={tracks.length >= MAX_TRACKS}
+                      onClick={() => duplicateTrack(track)}
+                    >
+                      <Copy className="text-muted-foreground" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Đưa đoạn ${index + 1} lên trước`}
+                      title="Đưa đoạn này lên trước và nối sát các đoạn"
+                      disabled={index === 0}
+                      onClick={() => moveTrackInOrder(index, -1)}
+                    >
+                      <ArrowUp className="text-muted-foreground" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Đưa đoạn ${index + 1} xuống sau`}
+                      title="Đưa đoạn này xuống sau và nối sát các đoạn"
+                      disabled={index === tracks.length - 1}
+                      onClick={() => moveTrackInOrder(index, 1)}
+                    >
+                      <ArrowDown className="text-muted-foreground" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Xóa ${track.file.name}`}
+                      onClick={() => {
+                        setTracks((current) => current.filter((item) => item.id !== track.id));
+                        clearRenderedMix();
+                      }}
+                    >
+                      <Trash2 className="text-muted-foreground" />
+                    </Button>
+                  </div>
                 </div>
 
                 <div className="flex h-10 items-center gap-[3px]" aria-label="Dạng sóng">

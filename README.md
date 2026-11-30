@@ -128,6 +128,8 @@ Quy ước áp dụng:
   không bao giờ để lại ảnh vỡ, cũng không bao giờ hiện nhầm ảnh của bài khác.
   - Việc nâng cấp được áp **ngay khi trả DTO** (`src/lib/mappers.ts` cho cả bài nhạc lẫn bìa playlist) nên
     **bài đã lưu trong CSDL cũng nét lại, không cần migrate dữ liệu**.
+  - Tất cả bài hát dùng icon NhacCuaHoiKS thay cho ảnh riêng của bài; ảnh playlist vẫn giữ nguyên.
+    Quản trị viên có thể tải icon khác lên hoặc đổi URL trong **Cài đặt hệ thống → Ảnh bìa mặc định**.
   - Giao diện dùng chung component `src/components/ui/artwork.tsx` (`<Artwork>` — client component bắt `onError`
     để hạ cấp, có khung ♪ khi hết ảnh): **mọi chỗ hiện bìa** (thẻ bài nhạc, hàng danh sách, hàng chờ, thanh phát,
     trình phát đầy đủ, ô tìm kiếm nhanh, bảng thư viện nhạc, bìa playlist) đều dùng component này — không còn
@@ -587,11 +589,14 @@ phiên nằm trên máy của người khác, nên việc thu hồi được ba 
 - **Thêm bài nhạc**:
   - Dán link YouTube / SoundCloud / TikTok → lấy metadata qua **oEmbed/API chính thức**.
   - Hoặc **tải file nhạc** lên (lưu vào local storage hoặc S3/MinIO).
+- **Remix Studio**: chọn file nhạc đã tải lên thư viện, thêm một bài nhiều lần để cắt các đoạn khác nhau,
+  sắp xếp/nối sát, nghe thử rồi lưu bản phối WAV thành bài mới trong thư viện.
 - **Thể loại**: thêm/sửa/xoá, màu hiển thị, chặn xoá khi thể loại còn bài nhạc.
 - **Playlist nội bộ**: tạo playlist dùng chung, thêm bài nhạc, gắn nhãn "Nội bộ" để hiện trên trang chủ.
 - **Nhân viên**: tạo tài khoản, cấp/hạ quyền, khoá/mở khoá, đặt lại mật khẩu, xoá tài khoản.
 - **Lịch sử toàn hệ thống**: xem lượt nghe của tất cả nhân viên.
-- **Cài đặt hệ thống**: tên hệ thống, thông báo, giới hạn dung lượng upload, tắt/bật quyền tạo playlist.
+- **Cài đặt hệ thống**: tên hệ thống, thông báo, ảnh bìa mặc định cho bài hát, giới hạn dung lượng upload,
+  tắt/bật quyền tạo playlist.
 
 ### Xác nhận & thao tác hàng loạt (dùng thư viện UI)
 

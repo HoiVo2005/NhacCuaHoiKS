@@ -106,18 +106,12 @@ export function QueuePanel() {
                       <span className="w-5 shrink-0 text-center text-[11px] text-muted-foreground">
                         {isCurrent && isPlaying ? "▶" : index + 1}
                       </span>
-                      {song.thumbnailUrl ? (
-                         
-                        <Artwork
-                          src={song.thumbnailUrl}
-                          alt=""
-                          className="size-9 shrink-0 rounded object-cover"
-                        />
-                      ) : (
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded bg-surface text-xs text-muted-foreground">
-                          ♪
-                        </span>
-                      )}
+                      <Artwork
+                        src={null}
+                        forceDefault
+                        alt=""
+                        className="size-9 shrink-0 rounded object-cover"
+                      />
                       <span className="min-w-0">
                         <span className="block truncate text-sm">{song.title}</span>
                         <span className="block truncate text-[11px] text-muted-foreground">

@@ -1,5 +1,5 @@
 /**
- * Kiem tra video o che do toan man hinh cuon theo noi dung:
+ * Kiem tra cac helper video-stage cu va dam bao giao dien player chi hien anh bia:
  *   npx tsx scripts/verify-video-stage.ts
  *
  * Cac loi da tung gap:
@@ -167,23 +167,36 @@ function main(): void {
 
   registerVideoSlot(null, null);
 
-  // ----------------------------------------------- 5. Noi day giao dien <-> dong co
+  // ----------------------------------------------- 5. Player chi hien anh, engine van phat audio
   const read = (file: string) => readFileSync(path.join(process.cwd(), file), "utf8");
   const fullPlayer = read("src/components/player/full-player.tsx");
+  const playerBar = read("src/components/player/player-bar.tsx");
+  const playerStore = read("src/store/player-store.ts");
   const engine = read("src/components/player/player-engine.tsx");
 
   check(
-    "Trinh phat day du dat 'o cho video' trong luong trang (ref + dang ky)",
-    fullPlayer.includes("ref={videoSlotRef}") &&
-      fullPlayer.includes("registerVideoSlot(videoSlotRef.current, scrollAreaRef.current)"),
+    "Trinh phat day du luon hien anh bia dang vuong",
+    fullPlayer.includes("<Artwork") && fullPlayer.includes("aspect-square"),
   );
   check(
-    "Trinh phat day du dang ky ca vung cuon (de cat bot phan tran ra ngoai)",
-    fullPlayer.includes("ref={scrollAreaRef}") && fullPlayer.includes("scrollbar-thin safe-bottom"),
+    "Trinh phat day du khong con slot hoac nut hien video",
+    !fullPlayer.includes("videoSlotRef") &&
+      !fullPlayer.includes("registerVideoSlot") &&
+      !fullPlayer.includes("Hiện video"),
   );
   check(
-    "Trinh phat day du go dang ky khi dong (khong giu o cho cu)",
-    fullPlayer.includes("return () => registerVideoSlot(null, null);"),
+    "Thanh phat khong con nut bat video",
+    !playerBar.includes("setVideoMode") && !playerBar.includes("Hiện/ẩn khung video"),
+  );
+  check(
+    "Mo trinh phat day du khong bat video",
+    playerStore.includes('videoMode: "hidden"'),
+  );
+  check(
+    "Dong co van giu cac iframe nguon nhung trong khung an 1px de phat audio",
+    engine.includes("containerClass(videoMode") &&
+      engine.includes('mode === "hidden"') &&
+      engine.includes("size-[1px] opacity-0"),
   );
   check(
     "Dong co phat bam theo o cho moi khi cuon (nghe su kien scroll o pha capture)",

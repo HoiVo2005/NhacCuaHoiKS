@@ -14,7 +14,6 @@ import {
   Shuffle,
   SkipBack,
   SkipForward,
-  Video,
   Volume1,
   Volume2,
   VolumeX,
@@ -52,7 +51,6 @@ export function PlayerBar() {
   const shuffle = usePlayerStore((state) => state.shuffle);
   const repeat = usePlayerStore((state) => state.repeat);
   const queueOpen = usePlayerStore((state) => state.queueOpen);
-  const videoMode = usePlayerStore((state) => state.videoMode);
   const errorMessage = usePlayerStore((state) => state.errorMessage);
   const shortcutsOpen = usePlayerStore((state) => state.shortcutsOpen);
   const lyricsOpen = usePlayerStore((state) => state.lyricsOpen);
@@ -117,25 +115,19 @@ export function PlayerBar() {
             <button
               type="button"
               onClick={() => usePlayerStore.getState().toggleFullPlayer()}
-              className="group relative size-10 shrink-0 overflow-hidden rounded-lg border border-border-strong bg-surface sm:size-12"
+              className="group relative size-10 shrink-0 overflow-hidden rounded-xl border border-border-strong bg-surface sm:size-12"
               title="Mở trình phát đầy đủ"
             >
-              {current.thumbnailUrl ? (
-                 
-                <Artwork
-                  src={current.thumbnailUrl}
-                  alt={current.title}
-                  className="size-full object-cover transition group-hover:scale-105"
-                />
-              ) : (
-                <span className="flex size-full items-center justify-center text-xs text-muted-foreground">
-                  ♪
-                </span>
-              )}
+              <Artwork
+                src={null}
+                forceDefault
+                alt={current.title}
+                className="size-full object-cover transition group-hover:scale-105"
+              />
             </button>
 
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium">{current.title}</p>
+              <p className="truncate text-sm font-semibold">{current.title}</p>
               <p className="truncate text-xs text-muted-foreground">
                 {current.artist || "Không rõ nghệ sĩ"} · {SOURCE_LABELS[current.sourceType]}
               </p>
@@ -168,7 +160,7 @@ export function PlayerBar() {
               </Button>
               <Button
                 size="icon"
-                className="rounded-full shadow-lg"
+                className="rounded-full shadow-brand"
                 onClick={() => usePlayerStore.getState().togglePlay()}
                 title={isPlaying ? "Tạm dừng" : "Phát"}
               >
@@ -220,24 +212,6 @@ export function PlayerBar() {
           </div>
 
           <div className="flex items-center gap-0.5 sm:gap-1">
-            {current.sourceType !== "UPLOADED" ? (
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                onClick={() =>
-                  usePlayerStore
-                    .getState()
-                    .setVideoMode(videoMode === "floating" ? "hidden" : "floating")
-                }
-                className={cn(
-                  "hidden size-8 sm:inline-flex",
-                  videoMode === "floating" && "text-primary",
-                )}
-                title="Hiện/ẩn khung video"
-              >
-                <Video />
-              </Button>
-            ) : null}
             {/* Hẹn giờ tắt nhạc: đếm ngược theo phút hoặc “hết bài này thì tắt” */}
             <SleepTimerButton />
             {/* Tông âm thanh (EQ): mô phỏng chữ ký loa JBL cho file tải lên */}
@@ -253,7 +227,10 @@ export function PlayerBar() {
                 if (store.lyricsOpen) store.setLyricsOpen(false);
                 else store.showLyrics();
               }}
-              className={cn("size-9 sm:size-8", lyricsOpen && "text-primary")}
+              className={cn(
+                "size-9 sm:size-8",
+                lyricsOpen && "text-primary",
+              )}
               title="Lời bài hát (Y)"
             >
               <MicVocal />
@@ -263,7 +240,10 @@ export function PlayerBar() {
               variant="ghost"
               size="icon-sm"
               onClick={() => usePlayerStore.getState().toggleShortcuts()}
-              className={cn("hidden size-8 sm:inline-flex", shortcutsOpen && "text-primary")}
+              className={cn(
+                "hidden size-8 sm:inline-flex",
+                shortcutsOpen && "text-primary",
+              )}
               title="Phím tắt (?)"
             >
               <Keyboard />
@@ -272,7 +252,10 @@ export function PlayerBar() {
               variant="ghost"
               size="icon-sm"
               onClick={() => usePlayerStore.getState().toggleQueue()}
-              className={cn("size-9 sm:size-8", queueOpen && "text-primary")}
+              className={cn(
+                "size-9 sm:size-8",
+                queueOpen && "text-primary",
+              )}
               title="Danh sách phát"
             >
               <ListMusic />

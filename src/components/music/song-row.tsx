@@ -77,13 +77,7 @@ export function SongRow({
         )}
         title={isCurrentPlaying ? "Tạm dừng" : "Phát bài này"}
       >
-        {song.thumbnailUrl ? (
-          <Artwork src={song.thumbnailUrl} alt="" className="size-full object-cover" />
-        ) : (
-          <span className="flex size-full items-center justify-center bg-gradient-to-br from-brand/20 to-brand-sky/10 text-xs text-primary">
-            ♪
-          </span>
-        )}
+        <Artwork src={null} forceDefault alt="" className="size-full object-cover" />
         <span className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition group-hover:opacity-100">
           {isCurrentPlaying ? <Pause className="size-4 text-white" /> : <Play className="size-4 text-white" />}
         </span>

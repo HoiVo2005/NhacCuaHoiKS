@@ -2,15 +2,18 @@
 
 import { useState, type ImgHTMLAttributes, type ReactNode } from "react";
 
+import { useArtworkSettings } from "@/components/ui/artwork-settings";
 import { thumbnailFallbackUrls } from "@/lib/music/thumbnails";
 import { cn } from "@/lib/utils";
 
 type ArtworkProps = Omit<ImgHTMLAttributes<HTMLImageElement>, "src"> & {
   /** URL bia bai nhac (co the la URL YouTube/SoundCloud chat luong thap - se tu nang cap) */
   src: string | null | undefined;
+  /** Luon dung anh mac dinh da cau hinh, khong hien anh rieng cua bai nhac */
+  forceDefault?: boolean;
   /**
    * Hien khi khong co anh, hoac moi co anh cua nguon deu tai loi.
-   * Mac dinh: khung ♪ dung lai `className` cua anh nen kich thuoc/bo goc khong doi.
+   * Mac dinh: dung anh bia thuong hieu da cau hinh va giu nguyen kich thuoc/bo goc.
    */
   fallback?: ReactNode;
 };
@@ -28,9 +31,18 @@ type ArtworkProps = Omit<ImgHTMLAttributes<HTMLImageElement>, "src"> & {
  * LUU Y: phai la client component vi can `onError`; anh dung the `<img>` thuong (khong dung
  * `next/image`) de giu nguyen hanh vi lazy-load va CSS `.art-frame img` (zoom khi hover the).
  */
-export function Artwork({ src, alt = "", fallback, loading = "lazy", className, ...rest }: ArtworkProps) {
+export function Artwork({
+  src,
+  alt = "",
+  fallback,
+  forceDefault = false,
+  loading = "lazy",
+  className,
+  ...rest
+}: ArtworkProps) {
+  const { defaultArtworkUrl } = useArtworkSettings();
   const source = (src ?? "").trim();
-  const candidates = thumbnailFallbackUrls(source);
+  const candidates = forceDefault ? [] : thumbnailFallbackUrls(source);
 
   /**
    * So lan tai loi, GAN voi URL goc: nhieu cho (thanh phat, trinh phat day du) dung lai cung mot
@@ -44,14 +56,14 @@ export function Artwork({ src, alt = "", fallback, loading = "lazy", className, 
     return (
       <>
         {fallback ?? (
-          <span
-            className={cn(
-              "flex items-center justify-center bg-surface text-xs text-muted-foreground",
-              className,
-            )}
-          >
-            ♪
-          </span>
+          <img
+            src={defaultArtworkUrl}
+            alt={alt}
+            loading={loading}
+            decoding="async"
+            className={cn("bg-surface object-cover", className)}
+            {...rest}
+          />
         )}
       </>
     );

@@ -185,17 +185,12 @@ export function Topbar({ user }: { user: SessionUser | null }) {
                   onClick={() => setOpen(false)}
                   className="group flex items-center gap-3 rounded-xl px-2.5 py-2 transition hover:bg-surface-hover"
                 >
-                  {song.thumbnailUrl ? (
-                    <Artwork
-                      src={song.thumbnailUrl}
-                      alt=""
-                      className="art-frame size-10 shrink-0 rounded-lg object-cover"
-                    />
-                  ) : (
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-brand/20 to-brand-sky/10 text-sm text-primary">
-                      ♪
-                    </span>
-                  )}
+                  <Artwork
+                    src={null}
+                    forceDefault
+                    alt=""
+                    className="art-frame size-10 shrink-0 rounded-lg object-cover"
+                  />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium">{song.title}</span>
                     <span className="block truncate text-[11px] text-muted-foreground">

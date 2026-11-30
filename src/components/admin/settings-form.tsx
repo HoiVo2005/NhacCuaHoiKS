@@ -6,22 +6,27 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useArtworkSettings } from "@/components/ui/artwork-settings";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { DEFAULT_SONG_ARTWORK } from "@/lib/music/default-artwork";
 
 interface AppSettingsState {
   siteName: string;
   allowEmployeePlaylists: boolean;
   maxUploadMb: number;
   announcement: string | null;
+  defaultArtworkUrl: string;
 }
 
 export function SettingsForm() {
+  const { setDefaultArtworkUrl } = useArtworkSettings();
   const [settings, setSettings] = useState<AppSettingsState | null>(null);
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [uploadingArtwork, setUploadingArtwork] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -29,7 +34,10 @@ export function SettingsForm() {
     fetch("/api/admin/settings")
       .then((response) => (response.ok ? response.json() : null))
       .then((data: AppSettingsState | null) => {
-        if (active && data) setSettings(data);
+        if (active && data) {
+          setSettings(data);
+          setDefaultArtworkUrl(data.defaultArtworkUrl);
+        }
       })
       .catch(() => toast.error("Không tải được cấu hình hệ thống."))
       .finally(() => {
@@ -39,7 +47,7 @@ export function SettingsForm() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [setDefaultArtworkUrl]);
 
   async function save() {
     if (!settings) return;
@@ -54,6 +62,7 @@ export function SettingsForm() {
           allowEmployeePlaylists: settings.allowEmployeePlaylists,
           maxUploadMb: settings.maxUploadMb,
           announcement: settings.announcement ?? "",
+          defaultArtworkUrl: settings.defaultArtworkUrl,
         }),
       });
 
@@ -64,10 +73,46 @@ export function SettingsForm() {
         return;
       }
 
-      setSettings(data as AppSettingsState);
+      const savedSettings = data as AppSettingsState;
+      setSettings(savedSettings);
+      setDefaultArtworkUrl(savedSettings.defaultArtworkUrl);
       toast.success("Đã lưu cấu hình hệ thống.");
+    } catch {
+      toast.error("Không lưu được cấu hình.");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function uploadArtwork(file: File) {
+    setUploadingArtwork(true);
+
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      body.append("kind", "image");
+
+      const response = await fetch("/api/upload", { method: "POST", body });
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        toast.error(data?.error ?? "Tải ảnh bìa thất bại.");
+        return;
+      }
+
+      if (typeof data?.url !== "string") {
+        toast.error("Máy chủ không trả về đường dẫn ảnh.");
+        return;
+      }
+
+      setSettings((current) =>
+        current ? { ...current, defaultArtworkUrl: data.url } : current,
+      );
+      toast.success("Đã tải ảnh lên. Nhấn Lưu cấu hình để áp dụng.");
+    } catch {
+      toast.error("Không tải được ảnh bìa.");
+    } finally {
+      setUploadingArtwork(false);
     }
   }
 
@@ -92,6 +137,65 @@ export function SettingsForm() {
       </header>
 
       <div className="grid gap-4 lg:grid-cols-2">
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm">Ảnh bìa mặc định</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4 pt-0">
+            <p className="text-sm text-muted-foreground">
+              Ảnh này sẽ thay ảnh riêng của tất cả bài hát. Ảnh bìa playlist vẫn được giữ nguyên.
+            </p>
+            <div className="flex items-center gap-4">
+              <img
+                src={settings.defaultArtworkUrl || DEFAULT_SONG_ARTWORK}
+                alt="Ảnh bìa mặc định"
+                className="size-24 rounded-xl border border-border object-cover"
+              />
+              <div className="flex flex-wrap gap-2">
+                <Label
+                  htmlFor="default-artwork-file"
+                  className="inline-flex h-9 cursor-pointer items-center justify-center rounded-md border border-border bg-background px-3 text-sm font-medium hover:bg-surface-hover"
+                >
+                  {uploadingArtwork ? "Đang tải ảnh..." : "Tải ảnh lên"}
+                </Label>
+                <Input
+                  id="default-artwork-file"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  className="sr-only"
+                  disabled={uploadingArtwork}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) void uploadArtwork(file);
+                    event.currentTarget.value = "";
+                  }}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    setSettings({ ...settings, defaultArtworkUrl: DEFAULT_SONG_ARTWORK })
+                  }
+                >
+                  Dùng ảnh mặc định
+                </Button>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="default-artwork-url">Đường dẫn ảnh</Label>
+              <Input
+                id="default-artwork-url"
+                value={settings.defaultArtworkUrl}
+                onChange={(event) =>
+                  setSettings({ ...settings, defaultArtworkUrl: event.target.value })
+                }
+                placeholder={DEFAULT_SONG_ARTWORK}
+              />
+            </div>
+          </CardContent>
+        </Card>
+
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-sm">Thông tin chung</CardTitle>

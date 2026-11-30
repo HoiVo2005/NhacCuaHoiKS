@@ -459,7 +459,7 @@ export const usePlayerStore = create<PlayerState>()(
       toggleFullPlayer: () =>
         set((state) => ({
           fullPlayerOpen: !state.fullPlayerOpen,
-          videoMode: state.fullPlayerOpen ? "hidden" : "full",
+          videoMode: "hidden",
         })),
 
       setSleepTimer: (minutes) =>

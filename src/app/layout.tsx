@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { SessionProvider } from "@/components/auth/session-context";
 import { SessionWatchdog } from "@/components/auth/session-watchdog";
 import { ThemeProvider } from "@/components/theme-provider";
+import { ArtworkSettingsProvider } from "@/components/ui/artwork-settings";
 import { ConfirmProvider } from "@/components/ui/confirm-dialog";
 import { FullPlayer } from "@/components/player/full-player";
 import { MediaSessionBridge } from "@/components/player/media-session-bridge";
@@ -13,6 +14,7 @@ import { QueuePanel } from "@/components/player/queue-panel";
 import { Toaster } from "@/components/ui/toaster";
 import { getSessionUser, hasSessionToken } from "@/lib/auth/guards";
 import { APP_NAME } from "@/lib/constants";
+import { getAppSettings } from "@/services/settings.service";
 
 import "./globals.css";
 
@@ -83,7 +85,11 @@ export default async function RootLayout({
    * khach ngay (khong con avatar/ten nhu dang dang nhap). `sessionPresent` cho biet cookie phien con ton
    * tai, de `SessionWatchdog` don khi phien da het hieu luc.
    */
-  const [user, sessionPresent] = await Promise.all([getSessionUser(), hasSessionToken()]);
+  const [user, sessionPresent, appSettings] = await Promise.all([
+    getSessionUser(),
+    hasSessionToken(),
+    getAppSettings(),
+  ]);
 
   return (
     <html lang="vi" suppressHydrationWarning>
@@ -94,26 +100,28 @@ export default async function RootLayout({
         Day khong phai loi cua ung dung nen chi bo qua canh bao cho <html>/<body>.
       */}
       <body className="min-h-screen antialiased" suppressHydrationWarning>
-        <ThemeProvider>
-          <SessionProvider user={user}>
-            {/* Phien da het hieu luc / bi thu hoi tu xa thi dang xuat ngay tren may nay */}
-            <SessionWatchdog authenticated={Boolean(user)} sessionPresent={sessionPresent} />
+        <ArtworkSettingsProvider initialDefaultArtworkUrl={appSettings.defaultArtworkUrl}>
+          <ThemeProvider>
+            <SessionProvider user={user}>
+              {/* Phien da het hieu luc / bi thu hoi tu xa thi dang xuat ngay tren may nay */}
+              <SessionWatchdog authenticated={Boolean(user)} sessionPresent={sessionPresent} />
 
-            <ConfirmProvider>
-              {children}
+              <ConfirmProvider>
+                {children}
 
-              {/* Trinh phat nhac toan cuc: chi mount mot lan cho ca ung dung */}
-              <PlayerEngine />
-              {/* Dieu khien tu khoa man hinh / tai nghe (Media Session API) */}
-              <MediaSessionBridge />
-              <PlayerBar />
-              <PlayerShortcuts />
-              <QueuePanel />
-              <FullPlayer />
-              <Toaster />
-            </ConfirmProvider>
-          </SessionProvider>
-        </ThemeProvider>
+                {/* Trinh phat nhac toan cuc: chi mount mot lan cho ca ung dung */}
+                <PlayerEngine />
+                {/* Dieu khien tu khoa man hinh / tai nghe (Media Session API) */}
+                <MediaSessionBridge />
+                <PlayerBar />
+                <PlayerShortcuts />
+                <QueuePanel />
+                <FullPlayer />
+                <Toaster />
+              </ConfirmProvider>
+            </SessionProvider>
+          </ThemeProvider>
+        </ArtworkSettingsProvider>
       </body>
     </html>
   );

@@ -122,10 +122,7 @@ check(
   "Chuoi du phong SoundCloud: 500x500 truoc, URL goc sau (khong bao gio mat anh)",
   thumbnailFallbackUrls(soundcloudSmall).join(" ") === `${soundcloudSharp} ${soundcloudSmall}`,
 );
-check(
-  "Khong co URL -> chuoi rong (component hien khung ♪)",
-  thumbnailFallbackUrls(null).length === 0,
-);
+check("Khong co URL -> chuoi rong (component hien anh bia mac dinh)", thumbnailFallbackUrls(null).length === 0);
 
 /* --------------------- 3. Chon bia tu YouTube Data API --------------------- */
 
@@ -202,6 +199,12 @@ function source(relativePath: string): string {
 }
 
 const artworkSource = source("src/components/ui/artwork.tsx");
+const artworkSettingsSource = source("src/components/ui/artwork-settings.tsx");
+const defaultArtworkSource = source("src/lib/music/default-artwork.ts");
+const appSettingsSource = source("src/services/settings.service.ts");
+const settingsFormSource = source("src/components/admin/settings-form.tsx");
+const appSettingsSchemaSource = source("src/lib/validations/index.ts");
+const rootLayoutSource = source("src/app/layout.tsx");
 const mapperSource = source("src/lib/mappers.ts");
 const youtubeAdapterSource = source("src/lib/music/adapters/youtube.ts");
 const detectSource = source("src/lib/music/detect.ts");
@@ -215,7 +218,40 @@ check(
   "Artwork tu ha cap chat luong khi anh loi",
   artworkSource.includes("onError") && artworkSource.includes("thumbnailFallbackUrls"),
 );
-check("Artwork co khung ♪ khi het anh", artworkSource.includes("♪"));
+check(
+  "Artwork dung anh bia cau hinh khi bai khong co anh hoac tai anh loi",
+  artworkSource.includes("useArtworkSettings") && artworkSource.includes("src={defaultArtworkUrl}"),
+);
+check(
+  "Anh mac dinh la logo NhacCuaHoiKS trong public",
+  defaultArtworkSource.includes('"/images/default-song-cover.png"'),
+);
+check(
+  "Root layout nap setting de moi man hinh dung cung anh bia",
+  rootLayoutSource.includes("getAppSettings()") &&
+    rootLayoutSource.includes("ArtworkSettingsProvider"),
+);
+check(
+  "Provider nhan gia tri tu he thong va cap nhat anh bia trong phien hien tai",
+  artworkSettingsSource.includes("useState(initialDefaultArtworkUrl)") &&
+    artworkSettingsSource.includes("setDefaultArtworkUrl"),
+);
+check(
+  "Cau hinh anh bia duoc doc va luu trong app_settings",
+  appSettingsSource.includes("default_artwork_url") &&
+    appSettingsSource.includes("defaultArtworkUrl:") &&
+    appSettingsSource.includes("SETTING_KEYS.defaultArtworkUrl"),
+);
+check(
+  "Admin co the tai anh len, doi URL va dat lai anh mac dinh",
+  settingsFormSource.includes('body.append("kind", "image")') &&
+    settingsFormSource.includes("defaultArtworkUrl: settings.defaultArtworkUrl") &&
+    settingsFormSource.includes("Dùng ảnh mặc định"),
+);
+check(
+  "API kiem tra URL anh bia theo schema",
+  appSettingsSchemaSource.includes("defaultArtworkUrl: optionalUrl(1000)"),
+);
 check(
   "Mapper nang cap bia bai nhac khi tra DTO",
   mapperSource.includes("thumbnailUrl: upgradeThumbnailUrl(song.thumbnailUrl)"),
@@ -243,6 +279,23 @@ check(
 check(
   "README ghi lai quy uoc anh bia net",
   readmeSource.includes("maxresdefault") && readmeSource.includes("check:thumbs"),
+);
+
+const SONG_ARTWORK_VIEWS = [
+  "src/components/layout/topbar.tsx",
+  "src/components/admin/admin-songs-table.tsx",
+  "src/components/admin/admin-playlist-manager.tsx",
+  "src/components/music/song-card.tsx",
+  "src/components/music/song-row.tsx",
+  "src/components/music/hero-highlight.tsx",
+  "src/components/player/player-bar.tsx",
+  "src/components/player/full-player.tsx",
+  "src/components/player/queue-panel.tsx",
+];
+check(
+  "Moi man hinh bai hat luon dung icon cau hinh, khong hien anh rieng cua bai",
+  SONG_ARTWORK_VIEWS.every((file) => source(file).includes("forceDefault")),
+  SONG_ARTWORK_VIEWS.filter((file) => !source(file).includes("forceDefault")).join(", "),
 );
 
 /** Cac cho hien anh bia trong giao dien (phai dung <Artwork>, khong dung <img> tho) */
@@ -286,17 +339,27 @@ async function runDatabaseCheck(): Promise<YoutubeSong[]> {
     const rows = await prisma.song.findMany({ take: 200, orderBy: [{ createdAt: "desc" }, { id: "desc" }] });
 
     const youtubeRows = rows.filter((row) => row.sourceType === "YOUTUBE");
-    const staleSharp = youtubeRows.filter(
+    const youtubeThumbnailRows = youtubeRows.filter((row) =>
+      parseYouTubeThumbnailUrl(row.thumbnailUrl),
+    );
+    const staleSharp = youtubeThumbnailRows.filter(
       (row) => !toSongDTO(row).thumbnailUrl?.endsWith("maxresdefault.jpg"),
     );
 
     check(
-      `Moi bai YouTube trong CSDL deu hien ban net nhat (${youtubeRows.length} bai)`,
+      `Moi bia YouTube trong CSDL deu hien ban net nhat (${youtubeThumbnailRows.length} bia)`,
       staleSharp.length === 0,
       staleSharp
         .slice(0, 3)
         .map((row) => `${row.title}: ${String(row.thumbnailUrl)}`)
         .join(" ; "),
+    );
+    const customArtworkRows = youtubeRows.filter(
+      (row) => row.thumbnailUrl && !parseYouTubeThumbnailUrl(row.thumbnailUrl),
+    );
+    check(
+      "Bia tuy chinh cua bai YouTube duoc giu nguyen",
+      customArtworkRows.every((row) => toSongDTO(row).thumbnailUrl === row.thumbnailUrl),
     );
 
     /*

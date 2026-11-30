@@ -405,18 +405,12 @@ export function AdminPlaylistManager({ initialPlaylists }: { initialPlaylists: P
                   key={song.id}
                   className="flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-surface-hover"
                 >
-                  {song.thumbnailUrl ? (
-                     
-                    <Artwork
-                      src={song.thumbnailUrl}
-                      alt=""
-                      className="size-9 rounded object-cover"
-                    />
-                  ) : (
-                    <span className="flex size-9 items-center justify-center rounded bg-surface text-xs">
-                      ♪
-                    </span>
-                  )}
+                  <Artwork
+                    src={null}
+                    forceDefault
+                    alt=""
+                    className="size-9 rounded object-cover"
+                  />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm">{song.title}</p>
                     <p className="truncate text-[11px] text-muted-foreground">

@@ -44,17 +44,12 @@ export function SongCard({
       title={`Phát "${song.title}"`}
     >
       <span className="art-frame block aspect-square w-full">
-        {song.thumbnailUrl ? (
-          <Artwork
-            src={song.thumbnailUrl}
-            alt=""
-            className="size-full object-cover"
-          />
-        ) : (
-          <span className="flex size-full items-center justify-center bg-gradient-to-br from-brand/20 to-brand-sky/10 text-2xl text-primary">
-            ♪
-          </span>
-        )}
+        <Artwork
+          src={null}
+          forceDefault
+          alt=""
+          className="size-full object-cover"
+        />
 
         {/* Chip thoi luong o goc bia (kieu YouTube/Spotify) */}
         {song.durationSeconds > 0 ? (

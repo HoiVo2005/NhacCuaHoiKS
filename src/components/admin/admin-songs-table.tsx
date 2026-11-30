@@ -301,18 +301,12 @@ export function AdminSongsTable({ initialSongs, genres, total }: AdminSongsTable
                 </td>
                 <td className="max-w-72 px-3 py-2">
                   <div className="flex items-center gap-2">
-                    {song.thumbnailUrl ? (
-                       
-                      <Artwork
-                        src={song.thumbnailUrl}
-                        alt=""
-                        className="size-8 rounded object-cover"
-                      />
-                    ) : (
-                      <span className="flex size-8 items-center justify-center rounded bg-surface text-xs">
-                        ♪
-                      </span>
-                    )}
+                    <Artwork
+                      src={null}
+                      forceDefault
+                      alt=""
+                      className="size-8 rounded object-cover"
+                    />
                     <span className="min-w-0">
                       <span className="block truncate font-medium">{song.title}</span>
                       <span className="block truncate text-[11px] text-muted-foreground">

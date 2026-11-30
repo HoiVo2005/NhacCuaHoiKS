@@ -33,13 +33,7 @@ export function HeroHighlight({ song, label = "Nổi bật hôm nay" }: { song: 
         className="art-frame group size-20 shrink-0 sm:size-24"
         title={isCurrentPlaying ? "Tạm dừng" : `Phát "${song.title}"`}
       >
-        {song.thumbnailUrl ? (
-          <Artwork src={song.thumbnailUrl} alt="" className="size-full object-cover" />
-        ) : (
-          <span className="flex size-full items-center justify-center bg-gradient-to-br from-brand/25 to-brand-sky/15 text-2xl text-primary">
-            ♪
-          </span>
-        )}
+        <Artwork src={null} forceDefault alt="" className="size-full object-cover" />
         <span className="absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition group-hover:opacity-100">
           {isCurrentPlaying ? (
             <Pause className="size-5 text-white" />

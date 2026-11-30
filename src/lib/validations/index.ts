@@ -123,6 +123,7 @@ export const appSettingsSchema = z.object({
   allowEmployeePlaylists: z.boolean().optional(),
   maxUploadMb: z.coerce.number().int().min(1).max(2048).optional(),
   announcement: optionalText(500),
+  defaultArtworkUrl: optionalUrl(1000),
 });
 
 /**
