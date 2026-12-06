@@ -355,6 +355,12 @@ export function PlayerEngine() {
     if (!engine) return;
 
     engine.seek(seekRequest.seconds);
+
+    // Vị trí tua là MỚI của bài, không được coi là media tự tải lại từ đầu.
+    peakRef.current = seekRequest.seconds;
+
+    // Chỉ xử lý yêu cầu một lần; không để hiệu ứng khác tua lại cùng vị trí.
+    usePlayerStore.setState({ seekRequest: null });
   }, [seekRequest]);
 
   /*──────────────────────────────────────────────────────────────
@@ -853,23 +859,6 @@ export function PlayerEngine() {
     }
 
   }, [volume, muted, soundProfile, current?.id]);
-
-  // Thuc hien lenh tua do store phat ra (keo thanh thoi gian, nut "Bai truoc" khi da nghe
-  // qua 5 giay, ...). Store la nguon su that nen moi yeu cau tua deu di qua day.
-  useEffect(() => {
-    if (!seekRequest) return;
-
-    const song = usePlayerStore.getState().current;
-    if (song) {
-      enginesRef.current[song.sourceType]?.seek(seekRequest.seconds);
-    }
-
-    // Tua (kể cả về đầu bài) -> đây là vị trí MỚI của bài, không được coi là "media tự tải lại"
-    peakRef.current = seekRequest.seconds;
-
-    // Lenh tua chi dung mot lan: xoa de khong tua lai khi component mount lai
-    usePlayerStore.setState({ seekRequest: null });
-  }, [seekRequest]);
 
   /**
    * Video che do toan man hinh phai CUON theo noi dung, khong dung yen tren man hinh.

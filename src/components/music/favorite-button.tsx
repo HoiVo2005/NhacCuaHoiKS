@@ -73,7 +73,7 @@ export function FavoriteButton({
       size={size}
       onClick={toggleFavorite}
       disabled={pending}
-      className={cn(isFavorite && "text-rose-500 dark:text-rose-400", className)}
+      className={cn(className, isFavorite && "text-rose-300")}
       title={isFavorite ? "Bỏ khỏi yêu thích" : "Thêm vào yêu thích"}
     >
       <Heart className={cn(isFavorite && "fill-current")} />

@@ -37,6 +37,17 @@ export function SongRow({
   const isCurrent = currentId === song.id;
   const isCurrentPlaying = isCurrent && isPlaying;
 
+  function openSongDetails(): void {
+    const store = usePlayerStore.getState();
+    if (store.current?.id === song.id) {
+      usePlayerStore.setState({ fullPlayerOpen: true, videoMode: "hidden" });
+      return;
+    }
+
+    store.playQueue(queue, index, queueLabel);
+    usePlayerStore.setState({ fullPlayerOpen: true, videoMode: "hidden" });
+  }
+
   return (
     <div
       className={cn(
@@ -70,7 +81,7 @@ export function SongRow({
 
       <button
         type="button"
-        onClick={() => usePlayerStore.getState().playQueue(queue, index, queueLabel)}
+        onClick={openSongDetails}
         className={cn(
           "art-frame size-11 shrink-0 transition sm:size-12",
           isCurrent && "ring-1 ring-primary/40",
@@ -85,7 +96,7 @@ export function SongRow({
 
       <button
         type="button"
-        onClick={() => usePlayerStore.getState().playQueue(queue, index, queueLabel)}
+        onClick={openSongDetails}
         className="min-w-0 text-left"
       >
         <span

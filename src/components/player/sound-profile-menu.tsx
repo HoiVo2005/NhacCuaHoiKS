@@ -37,7 +37,7 @@ function ProfileIcon({ profileId, className }: { profileId: SoundProfileId; clas
  * - Khác với hẹn giờ (panel rộng cho ô nhập): nội dung menu này chỉ 2 mục ngắn nên dùng
  *   luôn `Dropdown` cho cả điện thoại — mở lên trên (`side="top"`), không bị cắt mép đáy.
  */
-export function SoundProfileMenu() {
+export function SoundProfileMenu({ className }: { className?: string } = {}) {
   const soundProfile = usePlayerStore((state) => state.soundProfile);
   const [open, setOpen] = useState(false);
 
@@ -60,7 +60,11 @@ export function SoundProfileMenu() {
     <Button
       variant="ghost"
       size="icon-sm"
-      className={cn("size-9 sm:size-8", isEqOn && "text-primary")}
+      className={cn(
+        "size-9 sm:size-8",
+        className,
+        isEqOn && "border-[#75d6ff]/70 bg-[#1688d4]/30 text-[#9be7ff] shadow-[0_0_18px_rgba(117,214,255,.25)]",
+      )}
       title={
         isEqOn
           ? `Tông âm thanh: ${activeProfile.label} — bấm để đổi`

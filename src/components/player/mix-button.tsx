@@ -60,7 +60,7 @@ export function MixButton({ variant = "icon", className }: MixButtonProps) {
   if (variant === "labeled") {
     return (
       <Button
-        variant="outline"
+        variant="ghost"
         size="sm"
         disabled={pending}
         onClick={() => void startMix(current.id, label)}

@@ -33,10 +33,21 @@ export function SongCard({
   const isCurrent = currentId === song.id;
   const isCurrentPlaying = isCurrent && isPlaying;
 
+  function openSongDetails(): void {
+    const store = usePlayerStore.getState();
+    if (store.current?.id === song.id) {
+      usePlayerStore.setState({ fullPlayerOpen: true, videoMode: "hidden" });
+      return;
+    }
+
+    store.playQueue(queue, index, queueLabel);
+    usePlayerStore.setState({ fullPlayerOpen: true, videoMode: "hidden" });
+  }
+
   return (
     <button
       type="button"
-      onClick={() => usePlayerStore.getState().playQueue(queue, index, queueLabel)}
+      onClick={openSongDetails}
       className={cn(
         "group card-surface lift flex flex-col gap-3 rounded-2xl p-2.5 text-left",
         isCurrent && "border-primary/50 bg-primary/8 ring-1 ring-primary/25",

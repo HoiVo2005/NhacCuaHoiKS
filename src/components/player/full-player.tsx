@@ -21,11 +21,9 @@ import { AddToPlaylistDialog } from "@/components/music/add-to-playlist-dialog";
 import { FavoriteButton } from "@/components/music/favorite-button";
 import { LyricsPanel } from "@/components/player/lyrics-panel";
 import { MixButton } from "@/components/player/mix-button";
-import { NowPlayingVisualizer } from "@/components/player/now-playing-visualizer";
 import { RangeInput } from "@/components/player/range-input";
 import { SoundProfileMenu } from "@/components/player/sound-profile-menu";
 import { Artwork } from "@/components/ui/artwork";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PLAYER_CAPABILITIES, SOURCE_LABELS } from "@/lib/constants";
 import { formatDuration, formatNumber } from "@/lib/format";
@@ -41,14 +39,6 @@ import {
 } from "@/lib/volume";
 import { usePlayerStore } from "@/store/player-store";
 
-const WAVEFORM_BARS = Array.from({ length: 76 }, (_, index) =>
-  Math.round(
-    18 +
-      ((Math.sin(index * 2.13) + 1) / 2) * 55 +
-      ((Math.cos(index * 0.41) + 1) / 2) * 18,
-  ),
-);
-
 export function FullPlayer() {
   const open = usePlayerStore((state) => state.fullPlayerOpen);
   const current = usePlayerStore((state) => state.current);
@@ -60,13 +50,9 @@ export function FullPlayer() {
   const shuffle = usePlayerStore((state) => state.shuffle);
   const repeat = usePlayerStore((state) => state.repeat);
   const lyricsOpen = usePlayerStore((state) => state.lyricsOpen);
-
-  // Trong luc keo, thanh thoi gian lay gia tri nguoi dung dang keo; hai state duoc dat
-  // cung luc (mot batch) nen khong bi nhay ve vi tri cu khi dong co bao tien do xen vao.
   const [seekValue, setSeekValue] = useState(progress);
   const [isSeeking, setIsSeeking] = useState(false);
 
-  // Khi dong trinh phat day du: cho phep dong bang phim Esc
   useEffect(() => {
     if (!open) return;
 
@@ -83,14 +69,6 @@ export function FullPlayer() {
   const capabilities = PLAYER_CAPABILITIES[current.sourceType];
   const totalDuration = duration > 0 ? duration : current.durationSeconds;
   const seekBarValue = isSeeking ? seekValue : progress;
-  const waveformProgress =
-    totalDuration > 0 ? Math.min((seekBarValue / totalDuration) * 100, 100) : 0;
-
-  /**
-   * Am luong hien thi/keo: chi toi muc toi da THUC TE cua nguon dang phat.
-   * Nguon nhung (YouTube/SoundCloud/TikTok) bi nen tang chan o 100%, nen thanh truot
-   * khong con dai 0..200% (doan 100%..200% truoc day keo ma khong to hon -> tuong loi).
-   */
   const volumeMax = maxVolumeFor(current.sourceType);
   const canBoost = canBoostVolume(current.sourceType);
   const displayVolume = clampVolumeFor(current.sourceType, volume);
@@ -100,36 +78,36 @@ export function FullPlayer() {
     setSeekValue(value);
   }
 
-  /** Tha thanh truot -> ghi y dinh tua vao store; dong co phat thuc hien */
   function handleSeekCommit(value: number): void {
     setIsSeeking(false);
     usePlayerStore.getState().requestSeekPosition(value);
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-background/95 text-foreground backdrop-blur-xl">
+    <div className="player-enter fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#07152f] text-white [--foreground:#f8fafc]">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_75%_5%,rgba(58,128,246,0.12),transparent_38%),radial-gradient(ellipse_at_10%_90%,rgba(58,128,246,0.06),transparent_34%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_48%_42%,rgba(78,167,255,.20),transparent_24%),radial-gradient(circle_at_18%_82%,rgba(132,63,220,.16),transparent_28%),radial-gradient(circle_at_84%_18%,rgba(32,100,230,.14),transparent_30%),linear-gradient(135deg,#071d4e_0%,#09295d_45%,#06172f_100%)]"
       />
-      <header className="safe-top relative z-10 flex items-center justify-between px-4 py-3 sm:px-7">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-70 [background-image:radial-gradient(circle_at_12%_18%,rgba(255,255,255,.9)_0_1px,transparent_1.5px),radial-gradient(circle_at_72%_38%,rgba(255,255,255,.7)_0_1px,transparent_1.5px),radial-gradient(circle_at_88%_14%,rgba(255,255,255,.55)_0_1px,transparent_1.5px)] [background-size:93px_83px,137px_111px,181px_149px]"
+      />
+
+      <header className="safe-top relative z-20 flex items-center justify-between px-4 py-3 sm:px-7">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-black text-primary-foreground">
-            ♪
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-lg font-black shadow-[0_8px_30px_rgba(37,99,235,.35)]">
+            <span className="bg-gradient-to-br from-white to-[#78bfff] bg-clip-text text-transparent">♪</span>
           </span>
           <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-primary">
-              Đang phát
-            </p>
-            <p className="truncate text-xs text-muted-foreground">
-              {current.genre?.name ?? SOURCE_LABELS[current.sourceType]}
-            </p>
+            <p className="text-[10px] font-black uppercase tracking-[0.16em]">Đang phát</p>
+            <p className="truncate text-[10px] text-white/55">{SOURCE_LABELS[current.sourceType]}</p>
           </div>
         </div>
         <Button
           variant="ghost"
           size="icon-sm"
-          className="size-10 shrink-0 rounded-full border border-border bg-card text-foreground hover:bg-surface-hover"
+          className="size-10 shrink-0 rounded-full border border-white/10 bg-white/10 text-white hover:bg-white/15 hover:text-white"
           onClick={() => usePlayerStore.getState().toggleFullPlayer()}
           title="Đóng trình phát (Esc)"
         >
@@ -137,104 +115,109 @@ export function FullPlayer() {
         </Button>
       </header>
 
-      <div
-        className="scrollbar-thin safe-bottom relative z-10 flex-1 overflow-y-auto px-3 pb-36 sm:px-6 sm:pb-40"
-      >
-        <div className="mx-auto flex min-h-full max-w-6xl items-center py-4 sm:py-8">
-          <div className="grid w-full gap-6 rounded-[28px] border border-border/80 bg-card/95 p-4 shadow-card backdrop-blur-2xl sm:gap-9 sm:p-8 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-center lg:p-10">
-            <div className="mx-auto flex aspect-square max-h-[42vh] w-full max-w-[440px] items-center justify-center overflow-hidden rounded-[24px] border border-border-strong bg-surface shadow-float lg:max-h-none">
-              <Artwork
-                src={null}
-                forceDefault
-                alt={current.title}
-                className="size-full object-cover"
+      <main className="safe-bottom relative z-10 flex min-h-0 flex-1 items-center overflow-y-auto px-3 pb-4 sm:px-6 md:px-8">
+        <div className="mx-auto grid min-h-full w-full max-w-[1440px] grid-cols-1 items-center gap-y-3 py-2 md:min-h-0 md:grid-cols-[minmax(0,.92fr)_minmax(0,1.05fr)_minmax(0,1.08fr)] md:gap-4 md:py-0">
+          <section className="relative z-20 order-2 mx-auto w-full max-w-[360px] text-center md:order-1 md:mx-0 md:text-left">
+            {current.genre ? (
+              <p className="mb-3 hidden text-xs font-bold uppercase tracking-[0.22em] text-[#a6dcff] md:block">
+                {current.genre.name}
+              </p>
+            ) : null}
+            <h1 className="mx-auto line-clamp-3 text-balance text-2xl font-black uppercase leading-[1.05] tracking-tight text-[#8be2ff] drop-shadow-[0_8px_24px_rgba(50,170,255,.3)] sm:text-4xl md:mx-0 md:text-3xl xl:text-5xl">
+              {current.title}
+            </h1>
+            <p className="mt-3 line-clamp-1 text-sm font-semibold text-white/85 sm:text-lg">
+              {current.artist || "Không rõ nghệ sĩ"}
+            </p>
+            {current.playCount > 0 ? (
+              <p className="mt-2 hidden text-xs text-white/65 md:block">
+                {formatNumber(current.playCount)} lượt nghe
+              </p>
+            ) : null}
+          </section>
+
+          <section className="relative order-1 flex min-h-0 items-center justify-center md:order-2">
+            <div className="relative aspect-square w-[min(40vh,330px)] max-w-[74vw] md:w-[min(42vh,30vw,390px)] md:max-w-full">
+              <div
+                aria-hidden="true"
+                className="player-art-glow absolute inset-[9%] rounded-full border border-[#74d6ff]/55 shadow-[0_0_50px_rgba(80,181,255,.2),inset_0_0_40px_rgba(122,201,255,.16)]"
               />
+              <div
+                aria-hidden="true"
+                className="player-art-orbit absolute -inset-[2%] rounded-[44%] border border-t-[#e6a8ff]/80 border-r-[#61a8ff]/30 border-b-[#61a8ff]/65 border-l-[#72cfff]/55"
+              />
+              <div aria-hidden="true" className="player-orbit-dot absolute inset-0">
+                <span className="absolute left-1/2 top-[1%] size-3 -translate-x-1/2 rounded-full bg-[#a2f4ff] shadow-[0_0_16px_5px_rgba(89,215,255,.75)]" />
+              </div>
+              <div
+                aria-hidden="true"
+                className="absolute left-[4%] right-[4%] top-1/2 h-[18%] rotate-[18deg] rounded-[50%] border-t border-[#d0efff]/75 blur-[1px]"
+              />
+              <div className="absolute left-1/2 top-1/2 size-[62%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/25 bg-[#091b55]/80 p-[7%] shadow-[0_18px_70px_rgba(27,111,238,.48),inset_0_0_35px_rgba(100,180,255,.28)]">
+                <div className="size-full overflow-hidden rounded-full border border-white/20 shadow-[0_0_35px_rgba(82,163,255,.7)]">
+                  <Artwork
+                    src={null}
+                    forceDefault
+                    alt={current.title}
+                    loading="eager"
+                    className="size-full object-cover"
+                  />
+                </div>
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="rounded-full border border-white/15 bg-[#07164b]/85 px-2.5 py-1 text-[10px] font-black italic text-white shadow-[0_8px_24px_rgba(0,0,0,.35)] sm:text-xs">
+                    <span className="mr-1 text-sm">♪</span>NhacCuaHoiKS
+                  </span>
+                </div>
+              </div>
             </div>
+          </section>
 
-            <div className="flex min-w-0 flex-col gap-5 sm:gap-6">
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge className="border-0 bg-primary font-semibold text-primary-foreground hover:bg-primary">
-                    {SOURCE_LABELS[current.sourceType]}
-                  </Badge>
-                  {current.genre ? (
-                    <Badge variant="outline" className="border-border bg-surface text-foreground">
-                      {current.genre.name}
-                    </Badge>
-                  ) : null}
-                  {current.playCount > 0 ? (
-                    <span className="text-xs text-muted-foreground">
-                      {formatNumber(current.playCount)} lượt nghe
-                    </span>
-                  ) : null}
-                </div>
-                <div>
-                  <h2 className="line-clamp-2 text-balance text-2xl font-black leading-tight tracking-tight text-foreground sm:text-4xl">
-                    {current.title}
-                  </h2>
-                  <p className="mt-2 truncate text-base font-medium text-muted-foreground sm:text-lg">
-                    {current.artist || "Không rõ nghệ sĩ"}
-                  </p>
-                  {current.album ? (
-                    <p className="mt-1 truncate text-sm text-muted-foreground/75">{current.album}</p>
-                  ) : null}
-                </div>
+          <section className="relative z-20 order-3 mx-auto w-full max-w-[520px] md:mx-0 md:max-w-none">
+            <div className="mx-auto w-full md:max-w-[420px]">
+              <div className="mb-4 hidden items-center justify-end gap-2 md:flex">
+                <FavoriteButton
+                  songId={current.id}
+                  initialFavorite={current.isFavorite}
+                  size="icon"
+                  className="player-action rounded-full border border-white/20 bg-white/10 text-white hover:bg-white/20"
+                />
+                <AddToPlaylistDialog songId={current.id}>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="player-action rounded-full border border-white/20 bg-white/10 text-white hover:bg-white/20"
+                    title="Thêm vào playlist"
+                  >
+                    <ListPlus />
+                  </Button>
+                </AddToPlaylistDialog>
               </div>
 
-              <NowPlayingVisualizer />
-
-              <div className="space-y-1">
-                <div
-                  aria-hidden="true"
-                  className="flex h-14 items-center gap-[2px] overflow-hidden rounded-xl border border-border/70 bg-muted/50 px-2 sm:h-[72px] sm:gap-[3px]"
-                >
-                  {WAVEFORM_BARS.map((height, index) => (
-                    <span
-                      key={index}
-                      className={cn(
-                        "min-w-0 flex-1 rounded-full transition-colors duration-300",
-                        (index / WAVEFORM_BARS.length) * 100 <= waveformProgress
-                          ? "bg-primary"
-                          : "bg-foreground/10",
-                      )}
-                      style={{ height: `${height}%` }}
-                    />
-                  ))}
+              <div className="mb-3 flex items-center gap-2">
+                <span className="w-10 text-right text-xs tabular-nums text-white/75">
+                  {formatDuration(seekBarValue)}
+                </span>
+                <div className="flex-1">
+                  <RangeInput
+                    value={seekBarValue}
+                    max={totalDuration}
+                    disabled={totalDuration <= 0 || !capabilities.canSeek}
+                    onChange={handleSeekChange}
+                    onCommit={handleSeekCommit}
+                    title="Tua bài hát"
+                  />
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-10 text-right text-[11px] tabular-nums text-muted-foreground">
-                    {formatDuration(seekBarValue)}
-                  </span>
-                  <div className="flex-1">
-                    <RangeInput
-                      value={seekBarValue}
-                      max={totalDuration}
-                      disabled={totalDuration <= 0 || !capabilities.canSeek}
-                      onChange={handleSeekChange}
-                      onCommit={handleSeekCommit}
-                      title="Tua bài hát"
-                    />
-                  </div>
-                  <span className="w-10 text-[11px] tabular-nums text-muted-foreground">
-                    {formatDuration(totalDuration)}
-                  </span>
-                </div>
-                {!capabilities.canSeek || !capabilities.canSetVolume ? (
-                  <p className="pt-1 text-center text-[11px] text-warning">
-                    {capabilities.note}
-                  </p>
-                ) : null}
+                <span className="w-10 text-xs tabular-nums text-white/75">
+                  {formatDuration(totalDuration)}
+                </span>
               </div>
 
-              <div className="flex items-center justify-center gap-3 sm:gap-5">
+              <div className="flex items-center justify-center gap-2 sm:gap-3">
                 <Button
                   variant="ghost"
                   size="icon"
                   onClick={() => usePlayerStore.getState().toggleShuffle()}
-                  className={cn(
-                    "rounded-full text-muted-foreground hover:bg-surface-hover hover:text-foreground",
-                    shuffle && "text-primary",
-                  )}
+                  className={cn("player-action size-10 rounded-full border border-white/20 bg-white/10 text-white", shuffle && "border-[#75d6ff]/70 bg-[#1688d4]/30 text-[#9be7ff] shadow-[0_0_18px_rgba(117,214,255,.25)]")}
                   title="Phát ngẫu nhiên"
                 >
                   <Shuffle />
@@ -243,24 +226,27 @@ export function FullPlayer() {
                   variant="ghost"
                   size="icon"
                   onClick={() => usePlayerStore.getState().previous()}
-                  className="rounded-full text-muted-foreground hover:bg-surface-hover hover:text-foreground"
+                  className="player-action size-11 rounded-full text-white hover:bg-white/15"
                   title="Bài trước"
                 >
                   <SkipBack />
                 </Button>
                 <Button
                   size="icon-lg"
-                  className="size-16 rounded-full bg-primary text-primary-foreground shadow-brand hover:bg-primary/90 sm:size-[72px]"
+                  className={cn(
+                    "player-action size-16 rounded-full bg-gradient-to-br from-[#39bfff] to-[#4558ff] text-white shadow-[0_12px_36px_rgba(58,130,246,.55)] hover:shadow-[0_16px_44px_rgba(58,130,246,.75)] sm:size-[72px]",
+                    isPlaying && "player-playing-glow",
+                  )}
                   onClick={() => usePlayerStore.getState().togglePlay()}
                   title={isPlaying ? "Tạm dừng" : "Phát"}
                 >
-                  {isPlaying ? <Pause className="size-7" /> : <Play className="size-7" />}
+                  {isPlaying ? <Pause className="size-7" /> : <Play className="ml-1 size-7" />}
                 </Button>
                 <Button
                   variant="ghost"
                   size="icon"
                   onClick={() => usePlayerStore.getState().next()}
-                  className="rounded-full text-muted-foreground hover:bg-surface-hover hover:text-foreground"
+                  className="player-action size-11 rounded-full text-white hover:bg-white/15"
                   title="Bài tiếp theo"
                 >
                   <SkipForward />
@@ -269,48 +255,31 @@ export function FullPlayer() {
                   variant="ghost"
                   size="icon"
                   onClick={() => usePlayerStore.getState().cycleRepeat()}
-                  className={cn(
-                    "rounded-full text-muted-foreground hover:bg-surface-hover hover:text-foreground",
-                    repeat !== "off" && "text-primary",
-                  )}
+                  className={cn("player-action size-10 rounded-full border border-white/20 bg-white/10 text-white", repeat !== "off" && "border-[#75d6ff]/70 bg-[#1688d4]/30 text-[#9be7ff] shadow-[0_0_18px_rgba(117,214,255,.25)]")}
                   title="Chế độ lặp lại"
                 >
                   {repeat === "one" ? <Repeat1 /> : <Repeat />}
                 </Button>
               </div>
 
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                <FavoriteButton songId={current.id} initialFavorite={current.isFavorite} size="icon" />
-                <AddToPlaylistDialog songId={current.id}>
-                  <Button variant="outline" size="sm" className="border-border bg-surface/70 text-foreground hover:bg-surface-hover">
-                    <ListPlus /> Thêm vào playlist
-                  </Button>
-                </AddToPlaylistDialog>
+              <div className="mt-4 flex flex-wrap justify-center gap-2">
                 <Button
-                  variant="outline"
+                  variant="ghost"
                   size="sm"
-                  className="border-border bg-surface/70 text-foreground hover:bg-surface-hover"
+                  className="player-action h-10 rounded-full border border-white/25 bg-white/10 px-3 text-xs font-semibold text-white hover:border-white/50 hover:bg-white/20"
                   onClick={() => usePlayerStore.getState().addToQueue(current, true)}
                 >
-                  Phát tiếp theo
+                  <ListPlus /> Phát tiếp theo
                 </Button>
-                <MixButton variant="labeled" />
-                <SoundProfileMenu />
+                <MixButton
+                  variant="labeled"
+                  className="player-action h-10 rounded-full border border-white/25 bg-white/10 px-3 text-xs font-semibold text-white hover:border-white/50 hover:bg-white/20"
+                />
+                <SoundProfileMenu className="player-action size-10 rounded-full border border-white/25 bg-white/10 text-white hover:border-white/50 hover:bg-white/20" />
                 <Button
-                  variant="outline"
+                  variant={lyricsOpen ? "gradient" : "ghost"}
                   size="sm"
-                  className="border-border bg-surface/70 text-foreground hover:bg-surface-hover"
-                  onClick={() => usePlayerStore.getState().toggleQueue()}
-                >
-                  <ListMusic /> Hàng chờ
-                </Button>
-                <Button
-                  variant={lyricsOpen ? "gradient" : "outline"}
-                  size="sm"
-                  className={cn(
-                    "border-border bg-surface/70 text-foreground hover:bg-surface-hover",
-                    lyricsOpen && "border-primary/30 bg-primary-soft text-primary-soft-foreground",
-                  )}
+                  className={cn("player-action h-10 rounded-full border border-white/25 px-3 text-xs font-semibold", lyricsOpen ? "bg-[#1688d4]/40 text-white" : "bg-white/10 text-white hover:bg-white/20")}
                   onClick={() => {
                     const store = usePlayerStore.getState();
                     if (store.lyricsOpen) store.setLyricsOpen(false);
@@ -320,13 +289,22 @@ export function FullPlayer() {
                 >
                   <MicVocal /> Lời bài hát
                 </Button>
-                <LyricsPanel />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="player-action h-10 rounded-full border border-white/25 bg-white/10 px-3 text-xs font-semibold text-white hover:bg-white/20"
+                  onClick={() => usePlayerStore.getState().toggleQueue()}
+                >
+                  <ListMusic /> Hàng chờ
+                </Button>
+              </div>
 
-                <div className="flex w-44 items-center gap-2 rounded-full border border-border bg-surface/70 px-2">
+              <div className="mt-3 flex justify-center">
+                <div className="flex w-44 items-center gap-2 rounded-full border border-white/10 bg-white/[0.08] px-2">
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    className="text-muted-foreground hover:bg-surface-hover hover:text-foreground"
+                    className="player-action text-white hover:bg-white/15 hover:text-white"
                     onClick={() => usePlayerStore.getState().toggleMute()}
                     title={muted ? "Bật tiếng" : "Tắt tiếng"}
                   >
@@ -341,45 +319,34 @@ export function FullPlayer() {
                     title={`Âm lượng ${formatVolumePercent(muted ? 0 : displayVolume)} (tối đa ${formatVolumePercent(volumeMax)})`}
                     onChange={(value) => usePlayerStore.getState().setVolume(value)}
                   />
-                  <span className="w-10 shrink-0 text-right text-[11px] tabular-nums text-muted-foreground">
+                  <span className="w-9 shrink-0 text-right text-[10px] font-semibold tabular-nums text-white/80">
                     {formatVolumePercent(muted ? 0 : displayVolume)}
                   </span>
                 </div>
               </div>
 
-              {isBoosted(displayVolume) ? (
-                <div className="flex w-full flex-wrap items-center justify-center gap-2 text-[10px] text-muted-foreground">
-                  <span className="rounded-full bg-brand/15 px-2 py-0.5 font-medium text-primary">
-                    Đang khuếch đại trên 100%
-                  </span>
-                  <span>Tăng quá cao có thể bị méo tiếng — limiter đã bật để giảm vỡ tiếng.</span>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-5 px-2 text-[10px]"
-                    onClick={() => usePlayerStore.getState().setVolume(1)}
-                  >
-                    Về 100%
-                  </Button>
-                </div>
+              {!capabilities.canSeek || !capabilities.canSetVolume ? (
+                <p className="mt-2 text-center text-[10px] text-amber-100">{capabilities.note}</p>
               ) : null}
-
-              {canBoost ? null : (
-                <p className="text-center text-[11px] text-muted-foreground">
-                  Nguồn nhúng (YouTube/SoundCloud/TikTok) tối đa 100% — chỉ file tải lên mới khuếch đại quá 100%.
-                </p>
-              )}
-
-              {capabilities.canSetVolume ? null : (
-                <p className="text-center text-[11px] text-amber-300/80">
-                  Nguồn TikTok: thanh trượt chỉ bật/tắt tiếng (0% = tắt tiếng) — bấm nút loa trong khung video để chỉnh mức nhỏ/lớn.
-                </p>
-              )}
-
+              {isBoosted(displayVolume) ? (
+                <button
+                  type="button"
+                  className="player-action mx-auto mt-2 block rounded-full border border-[#75d6ff]/40 bg-[#1688d4]/20 px-3 py-1 text-[10px] font-semibold text-[#b8edff] hover:bg-[#1688d4]/35"
+                  onClick={() => usePlayerStore.getState().setVolume(1)}
+                >
+                  Khuếch đại trên 100% · về 100%
+                </button>
+              ) : null}
             </div>
-          </div>
+          </section>
         </div>
-      </div>
+      </main>
+
+      {lyricsOpen ? (
+        <aside className="absolute inset-x-3 bottom-4 z-[70] max-h-[58vh] overflow-y-auto rounded-2xl border border-white/15 bg-[#081b3c]/95 p-2 shadow-2xl backdrop-blur-xl [--border:rgba(255,255,255,.18)] [--muted-foreground:#bfd0eb] [--primary:#75d6ff] [--surface:#0b1c3c] [--surface-hover:#142a50] sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[min(520px,calc(100vw-3rem))] sm:max-h-[72vh]">
+          <LyricsPanel />
+        </aside>
+      ) : null}
     </div>
   );
 }

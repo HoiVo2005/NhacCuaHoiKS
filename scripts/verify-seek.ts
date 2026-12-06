@@ -182,6 +182,11 @@ async function main(): Promise<void> {
     engine.includes("state.seekRequest") && engine.includes("seekRequest.seconds"),
   );
   check(
+    "Lenh tua chi duoc xu ly mot lan (khong tua doi lap lam kẹt keo lui)",
+    (engine.match(/engine\.seek\(seekRequest\.seconds\)/g)?.length ?? 0) === 1 &&
+      (engine.match(/usePlayerStore\.setState\(\{ seekRequest: null \}\)/g)?.length ?? 0) === 1,
+  );
+  check(
     "Khong con cau noi player-bus (da chuyen sang store)",
     !playerBar.includes("player-bus") &&
       !fullPlayer.includes("player-bus") &&

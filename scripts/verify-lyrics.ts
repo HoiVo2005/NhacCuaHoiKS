@@ -507,7 +507,16 @@ check(
 
 const fullPlayerSource = readFileSync(path.join(root, "src", "components", "player", "full-player.tsx"), "utf8");
 const barSource = readFileSync(path.join(root, "src", "components", "player", "player-bar.tsx"), "utf8");
-check("Trinh phat day du hien bang loi", fullPlayerSource.includes("<LyricsPanel />"));
+check(
+  "Trinh phat day du hien bang loi trong panel noi co gioi han chieu cao",
+  fullPlayerSource.includes("{lyricsOpen ?") &&
+    fullPlayerSource.includes("<LyricsPanel />") &&
+    fullPlayerSource.includes("max-h-[58vh]"),
+);
+check(
+  "Trinh phat dung anh mac dinh tu cai dat thay vi anh rieng cua bai",
+  fullPlayerSource.includes("src={null}") && fullPlayerSource.includes("forceDefault"),
+);
 check("Thanh phat co nut mo loi bai hat", barSource.includes('title="Lời bài hát (Y)"'));
 check("Nut loi mo luon trinh phat day du (bang loi chi hien o do)", barSource.includes("showLyrics()"));
 

@@ -122,6 +122,82 @@
   }
 }
 
+@keyframes player-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes player-glow {
+  0%,
+  100% {
+    opacity: 0.62;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes player-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes player-playing-glow {
+  0%,
+  100% {
+    box-shadow: 0 12px 36px rgba(58, 130, 246, 0.45);
+  }
+  50% {
+    box-shadow: 0 14px 48px rgba(79, 194, 255, 0.82);
+  }
+}
+
+.player-enter {
+  animation: player-enter 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.player-art-orbit {
+  animation: player-orbit 16s linear infinite;
+}
+
+.player-orbit-dot {
+  animation: player-orbit 7s linear infinite;
+}
+
+.player-art-glow {
+  animation: player-glow 4.5s ease-in-out infinite;
+}
+
+.player-playing-glow {
+  animation: player-playing-glow 2.4s ease-in-out infinite;
+}
+
+.player-action {
+  transition:
+    transform 180ms ease,
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.player-action:hover {
+  transform: translateY(-2px);
+}
+
+.player-action:active {
+  transform: scale(0.96);
+}
+
 /* Section/card hien dan len khi tai trang (dung cho animate-fade-up) */
 @keyframes fade-up {
   from {
@@ -513,6 +589,23 @@
     .animate-equalize,
     .animate-marquee {
       animation: none !important;
+    }
+
+    .player-enter,
+    .player-art-orbit,
+    .player-orbit-dot,
+    .player-art-glow,
+    .player-playing-glow {
+      animation: none !important;
+    }
+
+    .player-action {
+      transition: none;
+    }
+
+    .player-action:hover,
+    .player-action:active {
+      transform: none;
     }
   }
 
