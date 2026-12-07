@@ -354,10 +354,10 @@ export function PlayerEngine() {
     const engine = enginesRef.current[song.sourceType];
     if (!engine) return;
 
-    engine.seek(seekRequest.seconds);
-
     // Vị trí tua là MỚI của bài, không được coi là media tự tải lại từ đầu.
     peakRef.current = seekRequest.seconds;
+
+    engine.seek(seekRequest.seconds);
 
     // Chỉ xử lý yêu cầu một lần; không để hiệu ứng khác tua lại cùng vị trí.
     usePlayerStore.setState({ seekRequest: null });

@@ -39,6 +39,8 @@ interface PlayerState {
   pendingSeek: number | null;
   /** Thoi diem bat dau cho (ms) - dung de khong bi ket neu dong co khong bao gi */
   pendingSeekAt: number;
+  /** Bo dem tang lien tuc de dong co phan biet cac yeu cau tua ke tiep nhau */
+  seekRequestSequence: number;
   /** Yeu cau tua moi nhat cho dong co thuc hien (token tang dan de luon chay lai) */
   seekRequest: { seconds: number; token: number } | null;
   shuffle: boolean;
@@ -205,6 +207,7 @@ export const usePlayerStore = create<PlayerState>()(
       duration: 0,
       pendingSeek: null,
       pendingSeekAt: 0,
+      seekRequestSequence: 0,
       seekRequest: null,
       shuffle: false,
       repeat: "off",
@@ -406,12 +409,14 @@ export const usePlayerStore = create<PlayerState>()(
       requestSeekPosition: (seconds) =>
         set((state) => {
           const target = clampSeekTarget(seconds, state.duration);
+          const token = state.seekRequestSequence + 1;
 
           return {
             progress: target,
             pendingSeek: target,
             pendingSeekAt: Date.now(),
-            seekRequest: { seconds: target, token: (state.seekRequest?.token ?? 0) + 1 },
+            seekRequestSequence: token,
+            seekRequest: { seconds: target, token },
           };
         }),
 

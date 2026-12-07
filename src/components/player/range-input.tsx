@@ -76,11 +76,11 @@ export function RangeInput({
     const finish = () => {
       window.removeEventListener("pointerup", finish);
       window.removeEventListener("pointercancel", finish);
-      commit(input);
+      window.requestAnimationFrame(() => commit(input));
     };
 
-    window.addEventListener("pointerup", finish, { once: true });
-    window.addEventListener("pointercancel", finish, { once: true });
+    window.addEventListener("pointerup", finish, { once: true, capture: true });
+    window.addEventListener("pointercancel", finish, { once: true, capture: true });
   }
 
   /** Ban phim: mui ten / Home / End cung phai tua bai nhu keo-tha */

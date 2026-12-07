@@ -81,6 +81,14 @@ async function main(): Promise<void> {
 
   store().requestSeekPosition(120);
   check("Tua 120s: hien ngay vi tri 120", store().progress === 120, String(store().progress));
+  const firstSeekToken = store().seekRequest?.token ?? 0;
+  usePlayerStore.setState({ seekRequest: null });
+  store().requestSeekPosition(120);
+  check(
+    "Tua nhieu lan sau khi dong co da nhan lenh: token van tang dan",
+    (store().seekRequest?.token ?? 0) > firstSeekToken,
+    String(store().seekRequest?.token),
+  );
   check(
     "Tua 120s: phat lenh tua cho dong co phat",
     store().seekRequest?.seconds === 120,
@@ -159,11 +167,16 @@ async function main(): Promise<void> {
   const playerBar = read("src/components/player/player-bar.tsx");
   const fullPlayer = read("src/components/player/full-player.tsx");
   const engine = read("src/components/player/player-engine.tsx");
+  const seekEffectStart = engine.indexOf("const seekTokenRef = useRef<number | null>(null)");
+  const seekPeakUpdate = engine.indexOf("peakRef.current = seekRequest.seconds;", seekEffectStart);
+  const engineSeekCall = engine.indexOf("engine.seek(seekRequest.seconds);", seekEffectStart);
 
   check(
     "Thanh truot: tha chuot/ngon tay o ngoai thanh truot van duoc ghi nhan",
     rangeInput.includes('window.addEventListener("pointerup", finish') &&
-      rangeInput.includes('window.addEventListener("pointercancel", finish'),
+      rangeInput.includes('window.addEventListener("pointercancel", finish') &&
+      rangeInput.includes("window.requestAnimationFrame(() => commit(input))") &&
+      rangeInput.includes("capture: true"),
   );
   check(
     "Thanh truot: phim mui ten / Home / End cung tua bai",
@@ -180,6 +193,11 @@ async function main(): Promise<void> {
   check(
     "Dong co phat: thuc hien lenh tua phat ra tu store",
     engine.includes("state.seekRequest") && engine.includes("seekRequest.seconds"),
+  );
+  check(
+    "Cap nhat moc tua truoc khi dong co phat callback dong bo (tranh tua lui bi bat lai)",
+    seekPeakUpdate >= 0 && engineSeekCall > seekPeakUpdate,
+    `peak=${seekPeakUpdate}, seek=${engineSeekCall}`,
   );
   check(
     "Lenh tua chi duoc xu ly mot lan (khong tua doi lap lam kẹt keo lui)",

@@ -161,6 +161,15 @@
   }
 }
 
+@keyframes player-record-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .player-enter {
   animation: player-enter 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
@@ -179,6 +188,17 @@
 
 .player-playing-glow {
   animation: player-playing-glow 2.4s ease-in-out infinite;
+}
+
+.player-record {
+  animation: player-record-spin 18s linear infinite;
+  will-change: transform;
+}
+
+.player-enter[data-playing="false"] .player-art-orbit,
+.player-enter[data-playing="false"] .player-orbit-dot,
+.player-enter[data-playing="false"] .player-art-glow {
+  animation-play-state: paused;
 }
 
 .player-action {

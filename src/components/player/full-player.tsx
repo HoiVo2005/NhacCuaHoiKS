@@ -21,6 +21,7 @@ import { AddToPlaylistDialog } from "@/components/music/add-to-playlist-dialog";
 import { FavoriteButton } from "@/components/music/favorite-button";
 import { LyricsPanel } from "@/components/player/lyrics-panel";
 import { MixButton } from "@/components/player/mix-button";
+import { NowPlayingVisualizer } from "@/components/player/now-playing-visualizer";
 import { RangeInput } from "@/components/player/range-input";
 import { SoundProfileMenu } from "@/components/player/sound-profile-menu";
 import { Artwork } from "@/components/ui/artwork";
@@ -84,7 +85,10 @@ export function FullPlayer() {
   }
 
   return (
-    <div className="player-enter fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#07152f] text-white [--foreground:#f8fafc]">
+    <div
+      data-playing={isPlaying ? "true" : "false"}
+      className="player-enter fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#07152f] text-white [--foreground:#f8fafc]"
+    >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_48%_42%,rgba(78,167,255,.20),transparent_24%),radial-gradient(circle_at_18%_82%,rgba(132,63,220,.16),transparent_28%),radial-gradient(circle_at_84%_18%,rgba(32,100,230,.14),transparent_30%),linear-gradient(135deg,#071d4e_0%,#09295d_45%,#06172f_100%)]"
@@ -154,7 +158,10 @@ export function FullPlayer() {
                 className="absolute left-[4%] right-[4%] top-1/2 h-[18%] rotate-[18deg] rounded-[50%] border-t border-[#d0efff]/75 blur-[1px]"
               />
               <div className="absolute left-1/2 top-1/2 size-[62%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/25 bg-[#091b55]/80 p-[7%] shadow-[0_18px_70px_rgba(27,111,238,.48),inset_0_0_35px_rgba(100,180,255,.28)]">
-                <div className="size-full overflow-hidden rounded-full border border-white/20 shadow-[0_0_35px_rgba(82,163,255,.7)]">
+                <div
+                  className="player-record size-full overflow-hidden rounded-full border border-white/20 shadow-[0_0_35px_rgba(82,163,255,.7)]"
+                  style={{ animationPlayState: isPlaying ? "running" : "paused" }}
+                >
                   <Artwork
                     src={null}
                     forceDefault
@@ -168,6 +175,9 @@ export function FullPlayer() {
                     <span className="mr-1 text-sm">♪</span>NhacCuaHoiKS
                   </span>
                 </div>
+              </div>
+              <div className="absolute bottom-[8%] left-1/2 z-30 w-[48%] -translate-x-1/2 [&_[data-slot=now-playing-visualizer-status]]:hidden">
+                <NowPlayingVisualizer />
               </div>
             </div>
           </section>

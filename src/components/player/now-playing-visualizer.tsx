@@ -114,7 +114,13 @@ const CONTROL_CLASS =
   "rounded-full border border-border-strong px-2 py-0.5 text-[10px] normal-case tracking-normal text-foreground transition hover:border-primary/50 hover:text-primary";
 
 
-export function NowPlayingVisualizer({ className }: { className?: string }) {
+export function NowPlayingVisualizer({
+  className,
+  showStatus = true,
+}: {
+  className?: string;
+  showStatus?: boolean;
+}) {
   const barRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const isDesktop = useIsDesktop();
   const reduceMotion = usePrefersReducedMotion();
@@ -242,61 +248,67 @@ export function NowPlayingVisualizer({ className }: { className?: string }) {
         Hàng nhãn nằm NGOÀI vùng `aria-hidden` vì có nút bấm được (không thể để nút bên trong aria-hidden).
         Nhãn nói rõ vì sao dải sóng đứng yên -> người dùng không tưởng tính năng bị hỏng.
       */}
-      <div
-        data-slot="now-playing-visualizer-status"
-        className="mt-2 flex flex-wrap items-center justify-end gap-2 text-[10px] uppercase tracking-[0.18em] text-muted-foreground"
-      >
-        <span>{label}</span>
+      {showStatus ? (
+        <div
+          data-slot="now-playing-visualizer-status"
+          className="mt-2 flex flex-wrap items-center justify-end gap-2 text-[10px] uppercase tracking-[0.18em] text-muted-foreground"
+        >
+          <span>{label}</span>
 
-        {showBeatControls ? (
-          <span
-            data-slot="now-playing-visualizer-beat"
-            className="flex flex-wrap items-center gap-1 normal-case tracking-normal"
-          >
-            <button type="button" onClick={() => nudgeBeat(-5)} title="Nhịp chậm hơn" className={CONTROL_CLASS}>
-              −
-            </button>
+          {showBeatControls ? (
             <span
-              className="tabular-nums"
-              title="Nhịp mô phỏng dùng cho nguồn nhúng (YouTube/SoundCloud/TikTok) — chỉnh hoặc bấm “Gõ nhịp” cho khớp nhạc"
+              data-slot="now-playing-visualizer-beat"
+              className="flex flex-wrap items-center gap-1 normal-case tracking-normal"
             >
-              {beat.bpm} BPM
-            </span>
-            <button type="button" onClick={() => nudgeBeat(5)} title="Nhịp nhanh hơn" className={CONTROL_CLASS}>
-              +
-            </button>
-            <button
-              type="button"
-              onClick={handleTap}
-              title="Bấm theo nhịp bài hát 3 lần để sóng đập đúng nhịp"
-              className={CONTROL_CLASS}
-            >
-              Gõ nhịp
-            </button>
-            {isDefaultVisualizerBeat() ? null : (
+              <button type="button" onClick={() => nudgeBeat(-5)} title="Nhịp chậm hơn" className={CONTROL_CLASS}>
+                −
+              </button>
+              <span
+                className="tabular-nums"
+                title="Nhịp mô phỏng dùng cho nguồn nhúng (YouTube/SoundCloud/TikTok) — chỉnh hoặc bấm “Gõ nhịp” cho khớp nhạc"
+              >
+                {beat.bpm} BPM
+              </span>
+              <button type="button" onClick={() => nudgeBeat(5)} title="Nhịp nhanh hơn" className={CONTROL_CLASS}>
+                +
+              </button>
               <button
                 type="button"
-                onClick={() => {
-                  resetVisualizerBeat();
-                  tapsRef.current = [];
-                  setTapNote("");
-                }}
-                title="Về nhịp mặc định (125 BPM)"
+                onClick={handleTap}
+                title="Bấm theo nhịp bài hát 3 lần để sóng đập đúng nhịp"
                 className={CONTROL_CLASS}
               >
-                Mặc định
+                Gõ nhịp
               </button>
-            )}
-            {tapNote ? <span className="lowercase">{tapNote}</span> : null}
-          </span>
-        ) : null}
+              {isDefaultVisualizerBeat() ? null : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetVisualizerBeat();
+                    tapsRef.current = [];
+                    setTapNote("");
+                  }}
+                  title="Về nhịp mặc định (125 BPM)"
+                  className={CONTROL_CLASS}
+                >
+                  Mặc định
+                </button>
+              )}
+              {tapNote ? <span className="lowercase">{tapNote}</span> : null}
+            </span>
+          ) : null}
 
-        {motionBlocked ? (
-          <button type="button" onClick={() => setMotionOverride(true)} className={CONTROL_CLASS}>
-            Bật hiệu ứng
-          </button>
-        ) : null}
-      </div>
+          {motionBlocked ? (
+            <button
+              type="button"
+              onClick={() => setMotionOverride(true)}
+              className={CONTROL_CLASS}
+            >
+              Bật hiệu ứng
+            </button>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }
