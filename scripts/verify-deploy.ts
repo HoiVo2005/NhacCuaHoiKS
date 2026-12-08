@@ -6,6 +6,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
+import { resolveStorageDriver } from "../src/lib/storage";
 import { storageUploadErrorMessage } from "../src/lib/storage/upload-error";
 
 const results: string[] = [];
@@ -117,6 +118,26 @@ check(
     Object.assign(new Error("upload failed"), { name: "NoSuchBucket" }),
     "s3",
   ).includes("S3_BUCKET"),
+);
+check(
+  "Vercel khong am tham dung local storage khi STORAGE_DRIVER thieu/sai",
+  (() => {
+    try {
+      resolveStorageDriver(undefined, true);
+      return false;
+    } catch (error) {
+      return error instanceof Error && error.message.includes("STORAGE_DRIVER=s3");
+    }
+  })(),
+);
+check(
+  "Vercel chap nhan STORAGE_DRIVER co dau nhay bao quanh gia tri",
+  resolveStorageDriver('"s3"', true) === "s3",
+);
+check(
+  "ENOENT huong dan kiem tra storage driver va environment Vercel",
+  storageUploadErrorMessage(Object.assign(new Error("missing"), { code: "ENOENT" }), "local")
+    .includes("Production/Preview"),
 );
 check(
   "API upload dung thong bao loi storage da phan loai",
