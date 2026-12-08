@@ -43,6 +43,7 @@ function checkSources(): void {
   const engine = read(path.join("src", "components", "player", "player-engine.tsx"));
   const youtube = read(path.join("src", "components", "player", "engines", "youtube-engine.ts"));
   const soundcloud = read(path.join("src", "components", "player", "engines", "soundcloud-engine.ts"));
+  const tiktok = read(path.join("src", "components", "player", "engines", "tiktok-engine.ts"));
   const audio = read(path.join("src", "components", "player", "engines", "audio-engine.ts"));
   const store = read(path.join("src", "store", "player-store.ts"));
   const storage = read(path.join("src", "lib", "throttled-storage.ts"));
@@ -76,7 +77,9 @@ function checkSources(): void {
     "Trinh phat ham nong API nen tang khi trang ranh (mot lan moi phien)",
     engine.includes("warmedUpRef") &&
       engine.includes("requestIdleCallback") &&
-      engine.includes("ensureEngineForSource(sourceType)?.prewarm?.()"),
+      engine.includes("ensureEngineForSource(sourceType)?.prewarm?.()") &&
+      engine.includes("{ timeout: 750 }") &&
+      !engine.includes("{ timeout: 3000 }"),
   );
   check(
     "Khong ham nong tren mang 2G / che do tiet kiem du lieu",
@@ -90,6 +93,17 @@ function checkSources(): void {
     "SoundCloud: ham nong tai truoc Widget API",
     soundcloud.includes("prewarm(): void") &&
       soundcloud.includes("void loadSoundCloudWidgetApi();"),
+  );
+  check(
+    "SoundCloud: khong gui play truoc READY cua widget",
+    soundcloud.includes("if (!this.widget || !this.ready)") &&
+      soundcloud.includes("this.pendingPlay = true"),
+  );
+  check(
+    "TikTok: cho su kien onPlayerReady thay vi delay co dinh 500ms",
+    tiktok.includes('case "onPlayerReady":') &&
+      tiktok.includes("this.readyResolve?.()") &&
+      !tiktok.includes("}, 500);"),
   );
   check(
     "File tai len: ham nong bat the <audio> tai truoc",

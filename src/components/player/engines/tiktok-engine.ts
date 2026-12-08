@@ -34,6 +34,10 @@ export class TikTokEngine implements PlayerEngine {
   private container: HTMLElement;
   private callbacks: PlayerAdapterCallbacks;
   private listener: ((event: MessageEvent) => void) | null = null;
+  private ready = false;
+  private readyPromise: Promise<void> | null = null;
+  private readyResolve: (() => void) | null = null;
+  private readyTimeout: number | null = null;
   private durationSeconds = 0;
   private lastVolume = DEFAULT_VOLUME;
   private muted = false;
@@ -76,7 +80,14 @@ export class TikTokEngine implements PlayerEngine {
 
     switch (data.type) {
       case "onPlayerReady":
+        this.ready = true;
         this.callbacks.onReady?.();
+        this.readyResolve?.();
+        this.readyResolve = null;
+        if (this.readyTimeout !== null) {
+          window.clearTimeout(this.readyTimeout);
+          this.readyTimeout = null;
+        }
         break;
       case "onStateChange": {
         const state = Number(data.value);
@@ -117,13 +128,25 @@ export class TikTokEngine implements PlayerEngine {
     if (this.iframe && this.iframe.src !== embedUrl) {
       this.iframe.remove();
       this.iframe = null;
+      this.ready = false;
+      this.readyPromise = null;
+      this.readyResolve = null;
+      if (this.readyTimeout !== null) {
+        window.clearTimeout(this.readyTimeout);
+        this.readyTimeout = null;
+      }
     }
 
-    if (this.iframe) return;
+    if (this.ready) return;
+    if (this.readyPromise) {
+      await this.readyPromise;
+      return;
+    }
 
-    await new Promise<void>((resolve) => {
+    this.readyPromise = new Promise<void>((resolve) => {
+      this.readyResolve = resolve;
+
       const iframe = document.createElement("iframe");
-      // autoplay=1 de TikTok bat dau phat ngay sau thao tac bam phat cua nguoi dung
       iframe.src = embedUrl.replace("autoplay=0", "autoplay=1");
       iframe.allow = "autoplay; encrypted-media; fullscreen";
       iframe.setAttribute("allowfullscreen", "true");
@@ -131,16 +154,19 @@ export class TikTokEngine implements PlayerEngine {
       iframe.height = "100%";
       iframe.title = "TikTok player";
 
-      iframe.addEventListener("load", () => {
-        window.setTimeout(() => {
-          this.callbacks.onReady?.();
-          resolve();
-        }, 500);
-      });
-
       this.container.appendChild(iframe);
       this.iframe = iframe;
+
+      this.readyTimeout = window.setTimeout(() => {
+        if (this.ready) return;
+        this.readyResolve = null;
+        resolve();
+        this.readyPromise = null;
+        this.readyTimeout = null;
+      }, 15_000);
     });
+
+    await this.readyPromise;
   }
 
   async load(song: SongDTO, startAt = 0): Promise<void> {
@@ -213,6 +239,13 @@ export class TikTokEngine implements PlayerEngine {
       this.listener = null;
     }
 
+    if (this.readyTimeout !== null) {
+      window.clearTimeout(this.readyTimeout);
+      this.readyTimeout = null;
+    }
+    this.readyResolve = null;
+    this.readyPromise = null;
+    this.ready = false;
     this.iframe?.remove();
     this.iframe = null;
   }

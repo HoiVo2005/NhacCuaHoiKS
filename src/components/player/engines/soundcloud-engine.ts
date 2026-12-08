@@ -89,7 +89,8 @@ export class SoundCloudEngine implements PlayerEngine {
           // Widget moi luon bat dau o am luong mac dinh cua SoundCloud (100%)
           // -> ap dung lai muc nguoi dung da chon (doi bai khong lam mat am luong)
           this.applyVolume();
-          this.ready = true;
+          // READY tu widget la moc thuc su san sang, khong phai iframe load.
+          // Khong danh dau ready o day de lenh play/load khong chay qua som.
         } catch {
           this.widget = null;
           this.callbacks.onError?.("Không kết nối được trình phát SoundCloud.");
@@ -130,6 +131,7 @@ export class SoundCloudEngine implements PlayerEngine {
 
     bind(widgetEventName("READY"), () => {
       this.playing = false;
+      this.ready = true;
       this.callbacks.onReady?.();
       this.refreshDuration();
 
@@ -247,7 +249,7 @@ export class SoundCloudEngine implements PlayerEngine {
   }
 
   async play(): Promise<void> {
-    if (!this.widget) {
+    if (!this.widget || !this.ready) {
       this.pendingPlay = true;
       return;
     }

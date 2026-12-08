@@ -443,9 +443,11 @@ export function PlayerEngine() {
     };
 
     if (typeof window.requestIdleCallback === "function") {
-      idleId = window.requestIdleCallback(warm, { timeout: 3000 });
+      // Khoi tao iframe/API som hon thao tac bam Phat. Timeout 750ms thay 3000ms
+      // tranh lan dau phai cho toi khi idle callback chay, o nhieu may duoc 3 giay.
+      idleId = window.requestIdleCallback(warm, { timeout: 750 });
     } else {
-      timeoutId = window.setTimeout(warm, 1500);
+      timeoutId = window.setTimeout(warm, 150);
     }
 
     return () => {
