@@ -6,6 +6,8 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
+import { storageUploadErrorMessage } from "../src/lib/storage/upload-error";
+
 const results: string[] = [];
 
 function check(label: string, passed: boolean, detail = ""): void {
@@ -21,6 +23,8 @@ const prismaConfig = read("prisma.config.ts");
 const vercelJson = read("vercel.json");
 const writeEnvScript = read("scripts/write-env.cjs");
 const readme = read("README.md");
+const uploadRoute = read("src/app/api/upload/route.ts");
+const storageUploadErrors = read("src/lib/storage/upload-error.ts");
 
 check(
   "Dockerfile khoi dong qua `scripts/docker-start.cjs` (khong nhoi shell dai vao CMD)",
@@ -90,6 +94,34 @@ check(
 check(
   "Health endpoint hien commit deploy tu bien he thong Vercel",
   read("src/app/api/health/route.ts").includes("VERCEL_GIT_COMMIT_SHA"),
+);
+
+check(
+  "Upload tra loi ro khi thieu cau hinh S3",
+  storageUploadErrorMessage(new Error("Thiếu cấu hình S3"), "s3").includes("S3_BUCKET"),
+);
+check(
+  "Upload huong dan sua quyen S3 va khong lo secret",
+  !storageUploadErrorMessage(
+    Object.assign(new Error("secret-value"), { name: "AccessDenied" }),
+    "s3",
+  ).includes("secret-value") &&
+    storageUploadErrorMessage(
+      Object.assign(new Error("secret-value"), { name: "AccessDenied" }),
+      "s3",
+    ).includes("PutObject"),
+);
+check(
+  "Upload chi ro bucket khi S3 khong tim thay",
+  storageUploadErrorMessage(
+    Object.assign(new Error("upload failed"), { name: "NoSuchBucket" }),
+    "s3",
+  ).includes("S3_BUCKET"),
+);
+check(
+  "API upload dung thong bao loi storage da phan loai",
+  uploadRoute.includes("storageUploadErrorMessage(error, driver)") &&
+    storageUploadErrors.includes("AuthorizationHeaderMalformed"),
 );
 
 const failed = results.filter((line) => line.startsWith("FAIL"));

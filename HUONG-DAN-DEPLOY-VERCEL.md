@@ -74,6 +74,11 @@ Dán đúng các biến dưới đây (Production + Preview):
         ```
    - Bucket khác: **Backblaze B2** (10 GB), **Supabase Storage** (1 GB), **AWS S3** — cùng cấu hình `S3_*`.
      Driver đã có sẵn ở `src/lib/storage/s3.ts`.
+   - Nếu API báo lỗi khi upload dù đã chọn `STORAGE_DRIVER=s3`, kiểm tra Vercel **Project → Settings
+     → Environment Variables** cho đúng environment đang dùng (Production/Preview), xác nhận token có
+     quyền ghi `PutObject` lên đúng bucket, rồi redeploy. Thông báo upload sẽ chỉ rõ lỗi thiếu biến,
+     sai quyền/key, bucket hoặc endpoint; không chia sẻ access key/secret. Lỗi chưa phân loại được
+     được ghi trong **Vercel → Logs → Functions**.
 3. **Chọn gói Vercel phù hợp với mục đích sử dụng.** Kiểm tra điều khoản Hobby; nếu dự án dùng cho
    doanh nghiệp hoặc mục đích thương mại, hãy chọn gói Vercel cho phép mục đích đó.
 4. **Region.** Mặc định Vercel `iad1` (Mỹ) gần Neon `us-east-2` → truy vấn CSDL nhanh hơn. Đổi sang

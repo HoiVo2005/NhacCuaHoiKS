@@ -8,6 +8,7 @@ import { requireApiAdmin } from "@/lib/auth/guards";
 import { rateLimit } from "@/lib/rate-limit";
 import { UPLOAD_ACCEPTED_TYPES } from "@/lib/constants";
 import { getMaxUploadBytes, getStorage } from "@/lib/storage";
+import { storageUploadErrorMessage } from "@/lib/storage/upload-error";
 
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
@@ -72,14 +73,7 @@ export const POST = handleApi(async (request: NextRequest) => {
       kind,
     });
   } catch (error) {
-    /*
-     * Ghi file that bai - pho bien nhat: dang chay tren Vercel/serverless (o dia CHI DOC)
-     * ma STORAGE_DRIVER van la "local" -> mkdir/writeFile nem EROFS. Bao ro huong xu ly
-     * thay vi loi 500 chung de nguoi dung/dang tri biet can doi storage (xem HUONG-DAN-DEPLOY-VERCEL.md).
-     */
-    return serverError(
-      error,
-      "Không ghi được file vào storage. Nếu đang chạy trên Vercel/serverless hãy đặt STORAGE_DRIVER=s3 và cấu hình các biến S3_* (xem HUONG-DAN-DEPLOY-VERCEL.md).",
-    );
+    const driver = (process.env.STORAGE_DRIVER || "local").toLowerCase();
+    return serverError(error, storageUploadErrorMessage(error, driver));
   }
 });
