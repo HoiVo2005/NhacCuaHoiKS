@@ -21,10 +21,12 @@ nghe nhạc, tạo playlist, lưu yêu thích và theo dõi lịch sử nghe c�
     biểu tượng/biểu đồ). Riêng tim “Yêu thích” giữ màu hồng `text-rose-500` để nổi bật khỏi màu chủ đạo.
   - Cần mã màu cụ thể trong code (ví dụ màu thể loại): dùng `BRAND_COLOR` / `DEFAULT_GENRE_COLOR`
     trong `src/lib/constants.ts`.
-- Logo vector: `public/logo.svg` (khối gradient **xanh dương → indigo** + nốt nhạc và sóng âm).
+- Logo NhacCuaHoiKS: `public/images/default-song-cover.png` (ảnh logo xanh do dự án cung cấp);
+  `public/logo.svg` là bản SVG tương thích trỏ tới ảnh này.
 - Logo trong app: component `src/components/brand/logo.tsx` (`<BrandMark />`, `<BrandLockup />`) — dùng ở
   sidebar quản trị, thanh điều hướng mobile và trang đăng nhập.
-- Favicon & icon khi thêm vào màn hình chính: `public/logo.svg` + `public/manifest.webmanifest`
+- Favicon & icon khi thêm vào màn hình chính: `public/icon-192.png`, `public/icon-512.png`,
+  `public/apple-touch-icon.png` và `public/manifest.webmanifest`
   (khai báo trong `src/app/layout.tsx`; `theme_color` = `#3a80f6`).
 - Đổi tên thương hiệu nhanh: `node scripts/set-app-name.cjs "TênMới"` (cập nhật `.env`, giữ nguyên
   `AUTH_SECRET`) rồi chạy lại `npm run build`.
@@ -341,7 +343,7 @@ Quy ước áp dụng:
     không còn thanh địa chỉ của Safari; `apple-mobile-web-app-title` đặt tên ngắn gọn dưới icon.
   - Icon **PNG** cho iOS (`/apple-touch-icon.png` 180×180) và cho Android/Chrome (`/icon-192.png`,
     `/icon-512.png`) — **iOS không hỗ trợ `apple-touch-icon` dạng SVG**, thiếu PNG là icon bị trống.
-    Các file này sinh từ `public/logo.svg` bằng `npm run icons:pwa` (cần `sharp`, có sẵn theo Next.js),
+    Các file này sinh từ `public/images/default-song-cover.png` bằng `npm run icons:pwa` (cần `sharp`, có sẵn theo Next.js),
     đã commit trong `public/` nên máy chủ chỉ việc phục vụ file tĩnh.
   - Giao diện tự chừa **khoảng an toàn** `env(safe-area-inset-*)` (tai thỏ / thanh home) nên ở chế độ
     standalone không bị thanh trên/dưới che mất nút.

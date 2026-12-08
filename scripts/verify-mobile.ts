@@ -135,7 +135,7 @@ check(
     manifestSource.includes('"src": "/icon-512.png"'),
 );
 check(
-  "Manifest: chay o che do standalone, van giu ban icon SVG cho trinh duyet ho tro",
+  "Manifest: chay o che do standalone va van giu SVG logo cho trinh duyet ho tro",
   manifestSource.includes('"display": "standalone"') && manifestSource.includes("/logo.svg"),
 );
 check(
@@ -150,8 +150,9 @@ check(
     !layoutCode.includes('apple: [{ url: "/logo.svg"'),
 );
 check(
-  "Icon PNG sinh tu logo bang script (khong sua tay tung file) va duoc ghi trong README",
-  source("scripts/generate-pwa-icons.ts").includes("apple-touch-icon.png") &&
+  "Icon PNG sinh tu anh logo bang script (khong sua tay tung file)",
+  source("scripts/generate-pwa-icons.ts").includes("images\", \"default-song-cover.png") &&
+    source("scripts/generate-pwa-icons.ts").includes("apple-touch-icon.png") &&
     readmeSource.includes("icons:pwa"),
 );
 

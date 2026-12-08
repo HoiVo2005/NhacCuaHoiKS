@@ -2,7 +2,7 @@ import { writeFileSync } from "node:fs";
 import path from "node:path";
 
 /**
- * Tao icon PNG cho PWA tu `public/logo.svg`: npx tsx scripts/generate-pwa-icons.ts
+ * Tao icon PNG cho PWA tu `public/images/default-song-cover.png`: npm run icons:pwa
  *
  * Vi sao can icon PNG (SVG khong du):
  *  - iOS KHONG ho tro `apple-touch-icon` dang SVG -> thieu PNG thi icon tren man hinh chinh bi trong
@@ -15,7 +15,7 @@ import path from "node:path";
  */
 
 const root = process.cwd();
-const LOGO = path.join(root, "public", "logo.svg");
+const LOGO = path.join(root, "public", "images", "default-song-cover.png");
 
 /** Mau nen duc cho icon: trung mau nen app + `background_color` trong manifest */
 const BACKGROUND = "#070b16";
@@ -41,8 +41,7 @@ async function main(): Promise<void> {
   for (const [file, size] of Object.entries(TARGETS)) {
     const output = path.join(root, "public", file);
 
-    /* `density` cao de SVG duoc ve net (vector -> raster) truoc khi thu nho ve dung kich thuoc */
-    const buffer = await sharp(LOGO, { density: 600 })
+    const buffer = await sharp(LOGO)
       .resize(size, size)
       .flatten({ background: BACKGROUND })
       .png({ compressionLevel: 9 })

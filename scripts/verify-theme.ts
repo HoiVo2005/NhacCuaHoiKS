@@ -336,9 +336,10 @@ check(
     .includes(brandHex),
 );
 check(
-  "Logo (favicon) dung ho mau xanh cua chu dao, khong con mau tim/hong cu",
-  !readFileSync(path.join(root, "public", "logo.svg"), "utf8").includes("#8b5cf6") &&
-    readFileSync(path.join(root, "public", "logo.svg"), "utf8").includes("#3a80f6"),
+  "Logo dung anh thuong hieu NhacCuaHoiKS",
+  readFileSync(path.join(root, "public", "logo.svg"), "utf8").includes(
+    "/images/default-song-cover.png",
+  ),
 );
 
 /** Khong con mau thuong hieu cu nam rai rac trong ma nguon */
